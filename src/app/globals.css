@@ -142,8 +142,8 @@
   --radius-md: 10px;
   --radius-sm: 7px;
 
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
 }
 
 * {
@@ -158,29 +158,27 @@ html {
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  letter-spacing: -0.014em;
+  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  letter-spacing: -0.01em;
 }
 
 h1, h2, h3, h4 {
-  font-family: var(--font-geist-sans), -apple-system, sans-serif;
-  letter-spacing: -0.035em;
+  font-family: var(--font-sans), -apple-system, sans-serif;
+  letter-spacing: -0.025em;
   font-weight: 500;
 }
 
 .display {
-  font-family: var(--font-geist-sans), -apple-system, sans-serif;
+  font-family: var(--font-sans), -apple-system, sans-serif;
   font-weight: 500;
-  letter-spacing: -0.045em;
-  font-feature-settings: "tnum", "ss03";
+  letter-spacing: -0.028em;
   font-variant-numeric: tabular-nums;
-  line-height: 0.92;
+  line-height: 1.02;
 }
 
 .mono-tag {
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-family: var(--font-mono), ui-monospace, monospace;
   letter-spacing: 0;
-  font-feature-settings: "ss06";
 }
 
 .tabular {

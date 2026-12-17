@@ -88,10 +88,9 @@ export default function Landing() {
           </Reveal>
 
           {/* Headline — Geist, massive, tight tracking */}
-          <h1 className="display mx-auto mt-10 max-w-[16ch] text-center text-[clamp(52px,9vw,128px)] text-text" style={{ lineHeight: 0.9, letterSpacing: "-0.055em", fontWeight: 500 }}>
-            <LineRise delay={0.1}>The trading</LineRise>
-            <LineRise delay={0.22}>record that <span className="text-muted">proves</span></LineRise>
-            <LineRise delay={0.32}>your edge.</LineRise>
+          <h1 className="display mx-auto mt-8 max-w-[18ch] text-center text-[clamp(34px,5.2vw,72px)] text-text" style={{ lineHeight: 1.02, letterSpacing: "-0.035em", fontWeight: 500 }}>
+            <LineRise delay={0.1}>The trading record</LineRise>
+            <LineRise delay={0.22}>that <span className="text-muted">proves</span> your edge.</LineRise>
           </h1>
 
           <Reveal delay={0.5}>
@@ -168,7 +167,7 @@ export default function Landing() {
       <section className="mx-auto max-w-5xl px-6 py-32 sm:py-40">
         <SectionLabel>01 — The problem</SectionLabel>
         <div className="mt-10 grid grid-cols-1 gap-16 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
-          <h2 className="display text-[clamp(32px,4.5vw,52px)] font-medium text-text" style={{ letterSpacing: "-0.035em", lineHeight: 1.02 }}>
+          <h2 className="display text-[clamp(26px,3.2vw,40px)] font-medium text-text" style={{ letterSpacing: "-0.035em", lineHeight: 1.02 }}>
             <LineRise>Trading without</LineRise>
             <LineRise delay={0.08}>a <span className="text-muted">record</span></LineRise>
             <LineRise delay={0.16}>is just <span className="text-muted">hope.</span></LineRise>
@@ -193,7 +192,7 @@ export default function Landing() {
           <SectionLabel>02 — Intelligence</SectionLabel>
           <div className="mt-10 grid grid-cols-1 items-start gap-16 lg:grid-cols-2 lg:gap-24">
             <div>
-              <h2 className="display text-[clamp(32px,4.5vw,56px)] font-medium text-text" style={{ letterSpacing: "-0.035em", lineHeight: 1.02 }}>
+              <h2 className="display text-[clamp(26px,3.4vw,44px)] font-medium text-text" style={{ letterSpacing: "-0.035em", lineHeight: 1.02 }}>
                 <LineRise>An AI trained on</LineRise>
                 <LineRise delay={0.08}><span className="text-muted">your</span> trading, not</LineRise>
                 <LineRise delay={0.16}>someone else&apos;s.</LineRise>
@@ -270,7 +269,7 @@ export default function Landing() {
             </div>
           </Reveal>
           <div>
-            <h2 className="display text-[clamp(32px,4.5vw,56px)] font-medium text-text" style={{ letterSpacing: "-0.035em", lineHeight: 1.02 }}>
+            <h2 className="display text-[clamp(26px,3.4vw,44px)] font-medium text-text" style={{ letterSpacing: "-0.035em", lineHeight: 1.02 }}>
               <LineRise>Climb from</LineRise>
               <LineRise delay={0.08}>your country to</LineRise>
               <LineRise delay={0.16}><span className="text-muted">number one.</span></LineRise>
@@ -288,7 +287,7 @@ export default function Landing() {
         <div className="mx-auto max-w-6xl px-6 py-32 sm:py-40">
           <div className="text-center">
             <SectionLabel><span className="mx-auto">Pricing</span></SectionLabel>
-            <h2 className="display mx-auto mt-8 max-w-[18ch] text-[clamp(32px,5vw,60px)] font-medium text-text" style={{ letterSpacing: "-0.035em", lineHeight: 1.02 }}>
+            <h2 className="display mx-auto mt-8 max-w-[18ch] text-[clamp(28px,3.6vw,46px)] font-medium text-text" style={{ letterSpacing: "-0.035em", lineHeight: 1.02 }}>
               <LineRise>Start <span className="text-muted">free.</span></LineRise>
               <LineRise delay={0.08}>Forever.</LineRise>
             </h2>
@@ -332,7 +331,7 @@ export default function Landing() {
       <section id="faq" className="mx-auto max-w-3xl border-t border-border px-6 py-32">
         <div className="text-center">
           <SectionLabel><span className="mx-auto">FAQ</span></SectionLabel>
-          <h2 className="display mt-8 text-[clamp(30px,4vw,48px)] font-medium text-text" style={{ letterSpacing: "-0.035em" }}>
+          <h2 className="display mt-8 text-[clamp(24px,3vw,36px)] font-medium text-text" style={{ letterSpacing: "-0.035em" }}>
             <LineRise>Questions, <span className="text-muted">answered.</span></LineRise>
           </h2>
         </div>
@@ -359,7 +358,7 @@ export default function Landing() {
       {/* ===== FINAL CTA ===== */}
       <section className="relative overflow-hidden border-t border-border">
         <div className="mx-auto max-w-5xl px-6 py-40 text-center sm:py-48">
-          <h2 className="display mx-auto max-w-[16ch] text-[clamp(44px,8vw,112px)] font-medium text-text" style={{ letterSpacing: "-0.04em", lineHeight: 0.96 }}>
+          <h2 className="display mx-auto max-w-[16ch] text-[clamp(36px,5vw,72px)] font-medium text-text" style={{ letterSpacing: "-0.04em", lineHeight: 0.96 }}>
             <LineRise>Trade with</LineRise>
             <LineRise delay={0.08}>a <span className="text-muted">real</span> edge.</LineRise>
           </h2>
