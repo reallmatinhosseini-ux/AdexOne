@@ -64,7 +64,16 @@ export async function login(_prev: FormState, formData: FormData): Promise<FormS
 
   await prisma.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
   await createSession(user.id);
-  redirect(user.onboardingComplete ? "/dashboard" : "/onboarding");
+  const next = sanitizeNext(String(formData.get("next") ?? ""));
+  redirect(next ?? (user.onboardingComplete ? "/dashboard" : "/onboarding"));
+}
+
+/** Only allow same-origin relative paths as "next" destination. */
+function sanitizeNext(raw: string): string | null {
+  if (!raw) return null;
+  if (!raw.startsWith("/") || raw.startsWith("//")) return null;
+  if (raw.startsWith("/login") || raw.startsWith("/register") || raw.startsWith("/forgot")) return null;
+  return raw;
 }
 
 export async function logout() {

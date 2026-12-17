@@ -48,7 +48,7 @@ function SubmitButton({ pending, label }: { pending: boolean; label: string }) {
   );
 }
 
-export function LoginForm() {
+export function LoginForm({ next }: { next?: string }) {
   const [state, action, pending] = useActionState<FormState, FormData>(login, null);
   const [show, setShow] = useState(false);
 
@@ -64,6 +64,7 @@ export function LoginForm() {
 
       <form action={action} className="space-y-4">
         <ErrorRow message={state?.error} />
+        {next && <input type="hidden" name="next" value={next} />}
         <div>
           <Label htmlFor="email">Email</Label>
           <Input id="email" name="email" type="email" required placeholder="you@email.com" />
