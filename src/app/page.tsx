@@ -8,6 +8,7 @@ import { ArrowUpRight, Check, Minus, Plus } from "lucide-react";
 import { Wordmark } from "@/components/brand";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { ProductShot } from "@/components/product-shot";
+import { HeroChart } from "@/components/landing/hero-chart";
 import { Avatar } from "@/components/ui";
 import { plans } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
@@ -73,84 +74,75 @@ export default function Landing() {
         </div>
       </header>
 
-      {/* ===== HERO — Linear-style ===== */}
+      {/* ===== HERO — Live equity chart backdrop ===== */}
       <section className="relative overflow-hidden">
-        {/* Drifting gradient mesh — Linear signature */}
-        <div className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div className="absolute inset-0 opacity-70">
-            <div className="mesh-1 absolute left-1/2 top-[-20%] h-[900px] w-[900px] -translate-x-1/2 rounded-full" style={{ background: "radial-gradient(closest-side, rgba(255,255,255,0.09), transparent 70%)", filter: "blur(40px)" }} />
-            <div className="mesh-2 absolute left-[20%] top-[10%] h-[560px] w-[560px] rounded-full" style={{ background: "radial-gradient(closest-side, rgba(255,255,255,0.05), transparent 70%)", filter: "blur(60px)" }} />
-            <div className="mesh-3 absolute right-[15%] top-[20%] h-[500px] w-[500px] rounded-full" style={{ background: "radial-gradient(closest-side, rgba(255,255,255,0.04), transparent 70%)", filter: "blur(70px)" }} />
-          </div>
-          {/* Soft grid overlay */}
-          <div className="absolute inset-0 opacity-[0.25]" style={{ backgroundImage: "linear-gradient(to right, rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.05) 1px, transparent 1px)", backgroundSize: "60px 60px", maskImage: "radial-gradient(70% 55% at 50% 0%, #000, transparent 85%)" }} />
-          {/* Subtle noise */}
-          <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")" }} />
-        </div>
+        <HeroChart />
 
-        <div className="relative mx-auto max-w-6xl px-6 pt-24 pb-10 sm:pt-32">
-          {/* Social proof chip */}
+        <div className="relative z-10 mx-auto max-w-6xl px-6 pt-24 pb-12 sm:pt-32">
+          {/* Mono status chip (Vercel/Linear pattern) */}
           <Reveal>
-            <div className="mx-auto flex w-fit items-center gap-2.5 rounded-full border border-border bg-panel-2/40 py-1 pl-1 pr-3.5 text-[11.5px] font-normal text-muted backdrop-blur-md">
-              <span className="flex -space-x-2">
-                {["Kenji", "Sofia", "Mei", "Daniel"].map((n) => (
-                  <span key={n} className="rounded-full ring-2 ring-bg"><Avatar name={n} size={20} /></span>
-                ))}
-              </span>
-              <span>Trusted by <span className="font-medium text-text">40,000+</span> traders worldwide</span>
+            <div className="mx-auto flex w-fit items-center gap-2 rounded-full border border-border bg-bg/50 py-1 pl-1 pr-3 text-[11px] text-muted backdrop-blur-md">
+              <span className="mono-tag rounded-full bg-panel-3 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-text">v1.0</span>
+              <span>Early access · Q1 2027</span>
             </div>
           </Reveal>
 
-          {/* Headline */}
-          <h1 className="display mx-auto mt-10 max-w-[18ch] text-center text-[clamp(48px,7.5vw,104px)] font-medium text-text" style={{ lineHeight: 0.96, letterSpacing: "-0.04em" }}>
-            <LineRise delay={0.1}>Your edge,</LineRise>
-            <LineRise delay={0.22}>
-              <span className="serif-italic font-normal text-text">measured</span>
-              <span className="text-muted"> &amp; proven.</span>
-            </LineRise>
+          {/* Headline — Geist, massive, tight tracking */}
+          <h1 className="display mx-auto mt-10 max-w-[16ch] text-center text-[clamp(52px,9vw,128px)] text-text" style={{ lineHeight: 0.9, letterSpacing: "-0.055em", fontWeight: 500 }}>
+            <LineRise delay={0.1}>The trading</LineRise>
+            <LineRise delay={0.22}>record that <span className="text-muted">proves</span></LineRise>
+            <LineRise delay={0.32}>your edge.</LineRise>
           </h1>
 
-          <Reveal delay={0.4}>
-            <p className="mx-auto mt-7 max-w-[46ch] text-center text-[16.5px] font-light leading-[1.6] text-muted">
-              The trading journal that turns raw history into a verifiable performance
-              record. Journal, analyze, prove — then compete on the global stage.
+          <Reveal delay={0.5}>
+            <p className="mx-auto mt-8 max-w-[48ch] text-center text-[17px] font-normal leading-[1.55] text-muted">
+              Journal every trade. Analyze your real edge with AI. Sync your broker.
+              Compete on verified global leaderboards.
             </p>
           </Reveal>
 
-          <Reveal delay={0.5}>
-            <div className="mx-auto mt-10 flex max-w-[400px] flex-col items-center gap-3">
+          <Reveal delay={0.6}>
+            <div className="mx-auto mt-10 flex max-w-[420px] flex-col items-center gap-3">
               {joined ? (
-                <div className="flex h-12 w-full items-center justify-center gap-2 rounded-full border border-border bg-panel-2 text-[13.5px] font-normal text-text">
+                <div className="flex h-12 w-full items-center justify-center gap-2 rounded-full border border-border bg-panel-2 text-[13.5px] text-text">
                   <Check size={15} className="text-[var(--positive)]" /> You&apos;re in. Welcome.
                 </div>
               ) : (
                 <form onSubmit={(e) => { e.preventDefault(); if (email) setJoined(true); }} className="relative w-full">
-                  <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" required placeholder="you@email.com"
-                    className="h-12 w-full rounded-full border border-border bg-panel-2/60 pl-5 pr-[138px] text-[14px] font-normal text-text placeholder:text-faint backdrop-blur-md focus:border-border-strong focus:outline-none" />
+                  <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" required placeholder="Your email address"
+                    className="h-12 w-full rounded-full border border-border bg-panel-2/50 pl-5 pr-[138px] text-[14px] text-text placeholder:text-faint backdrop-blur-md focus:border-border-strong focus:outline-none" />
                   <button type="submit" className="absolute right-[5px] top-1/2 flex h-[38px] -translate-y-1/2 items-center gap-1.5 rounded-full bg-[var(--primary)] px-4 text-[13px] font-medium text-[var(--primary-fg)] transition hover:bg-[var(--primary-hover)]">
                     Get early access
                   </button>
                 </form>
               )}
-              <div className="text-[11.5px] font-light text-faint">No credit card · Free forever plan available</div>
+              <div className="mono-tag text-[10.5px] uppercase tracking-[0.15em] text-faint">No card · Free forever plan</div>
+            </div>
+          </Reveal>
+
+          {/* Mini avatar cluster — subtle, under CTA */}
+          <Reveal delay={0.7}>
+            <div className="mx-auto mt-8 flex w-fit items-center gap-2.5 text-[12px] text-muted">
+              <span className="flex -space-x-2">
+                {["Kenji", "Sofia", "Mei", "Daniel"].map((n) => (
+                  <span key={n} className="rounded-full ring-2 ring-bg"><Avatar name={n} size={22} /></span>
+                ))}
+              </span>
+              <span><span className="font-medium text-text">40,000+</span> traders worldwide</span>
             </div>
           </Reveal>
         </div>
 
-        {/* Product shot — tilted, dramatic shadow, rich bezel */}
-        <div className="relative mx-auto max-w-5xl px-6 pb-32">
-          <Reveal delay={0.2}>
+        {/* Product shot — tilted, dramatic shadow */}
+        <div className="relative z-10 mx-auto max-w-5xl px-6 pb-32 sm:pb-40">
+          <Reveal delay={0.3}>
             <div className="product-tilt relative">
-              {/* dramatic drop shadow */}
-              <div className="pointer-events-none absolute -inset-x-10 -bottom-8 top-10 rounded-[24px]" style={{ background: "radial-gradient(60% 60% at 50% 50%, rgba(0,0,0,0.6), transparent 70%)", filter: "blur(40px)" }} />
-              {/* bezel + inner frame */}
-              <div className="relative rounded-[18px] border border-border-strong bg-gradient-to-b from-panel to-panel-2 p-2 shadow-[0_40px_120px_-20px_rgba(0,0,0,0.7),0_0_0_1px_rgba(255,255,255,0.04)_inset]">
+              <div className="pointer-events-none absolute -inset-x-12 -bottom-10 top-10 rounded-[24px]" style={{ background: "radial-gradient(60% 60% at 50% 50%, rgba(0,0,0,0.65), transparent 70%)", filter: "blur(44px)" }} />
+              <div className="relative rounded-[18px] border border-border-strong bg-gradient-to-b from-panel to-panel-2 p-2 shadow-[0_50px_140px_-20px_rgba(0,0,0,0.75),0_0_0_1px_rgba(255,255,255,0.05)_inset]">
                 <div className="overflow-hidden rounded-[12px] ring-1 ring-white/[0.04]">
                   <ProductShot />
                 </div>
               </div>
-              {/* subtle reflection below */}
-              <div className="pointer-events-none absolute inset-x-8 -bottom-10 h-16" style={{ background: "linear-gradient(to bottom, rgba(255,255,255,0.03), transparent 80%)", borderRadius: "50%", filter: "blur(16px)" }} />
             </div>
           </Reveal>
         </div>
@@ -178,8 +170,8 @@ export default function Landing() {
         <div className="mt-10 grid grid-cols-1 gap-16 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
           <h2 className="display text-[clamp(32px,4.5vw,52px)] font-medium text-text" style={{ letterSpacing: "-0.035em", lineHeight: 1.02 }}>
             <LineRise>Trading without</LineRise>
-            <LineRise delay={0.08}>a <span className="serif-italic">record</span></LineRise>
-            <LineRise delay={0.16}>is just <span className="serif-italic">hope.</span></LineRise>
+            <LineRise delay={0.08}>a <span className="text-muted">record</span></LineRise>
+            <LineRise delay={0.16}>is just <span className="text-muted">hope.</span></LineRise>
           </h2>
           <Reveal delay={0.1} className="flex flex-col justify-end">
             <p className="text-[16px] font-light leading-[1.65] text-muted">
@@ -203,7 +195,7 @@ export default function Landing() {
             <div>
               <h2 className="display text-[clamp(32px,4.5vw,56px)] font-medium text-text" style={{ letterSpacing: "-0.035em", lineHeight: 1.02 }}>
                 <LineRise>An AI trained on</LineRise>
-                <LineRise delay={0.08}><span className="serif-italic">your</span> trading, not</LineRise>
+                <LineRise delay={0.08}><span className="text-muted">your</span> trading, not</LineRise>
                 <LineRise delay={0.16}>someone else&apos;s.</LineRise>
               </h2>
               <Reveal delay={0.2} className="mt-6 max-w-md text-[15.5px] font-light leading-[1.65] text-muted">
@@ -281,7 +273,7 @@ export default function Landing() {
             <h2 className="display text-[clamp(32px,4.5vw,56px)] font-medium text-text" style={{ letterSpacing: "-0.035em", lineHeight: 1.02 }}>
               <LineRise>Climb from</LineRise>
               <LineRise delay={0.08}>your country to</LineRise>
-              <LineRise delay={0.16}><span className="serif-italic">number one.</span></LineRise>
+              <LineRise delay={0.16}><span className="text-muted">number one.</span></LineRise>
             </h2>
             <Reveal delay={0.2} className="mt-6 max-w-md text-[15.5px] font-light leading-[1.65] text-muted">
               Weekly, monthly, all-time. Country and global. Rankings are
@@ -297,7 +289,7 @@ export default function Landing() {
           <div className="text-center">
             <SectionLabel><span className="mx-auto">Pricing</span></SectionLabel>
             <h2 className="display mx-auto mt-8 max-w-[18ch] text-[clamp(32px,5vw,60px)] font-medium text-text" style={{ letterSpacing: "-0.035em", lineHeight: 1.02 }}>
-              <LineRise>Start <span className="serif-italic">free.</span></LineRise>
+              <LineRise>Start <span className="text-muted">free.</span></LineRise>
               <LineRise delay={0.08}>Forever.</LineRise>
             </h2>
             <Reveal delay={0.2}>
@@ -341,7 +333,7 @@ export default function Landing() {
         <div className="text-center">
           <SectionLabel><span className="mx-auto">FAQ</span></SectionLabel>
           <h2 className="display mt-8 text-[clamp(30px,4vw,48px)] font-medium text-text" style={{ letterSpacing: "-0.035em" }}>
-            <LineRise>Questions, <span className="serif-italic">answered.</span></LineRise>
+            <LineRise>Questions, <span className="text-muted">answered.</span></LineRise>
           </h2>
         </div>
         <div className="mt-14 divide-y divide-border border-y border-border">
@@ -369,7 +361,7 @@ export default function Landing() {
         <div className="mx-auto max-w-5xl px-6 py-40 text-center sm:py-48">
           <h2 className="display mx-auto max-w-[16ch] text-[clamp(44px,8vw,112px)] font-medium text-text" style={{ letterSpacing: "-0.04em", lineHeight: 0.96 }}>
             <LineRise>Trade with</LineRise>
-            <LineRise delay={0.08}>a <span className="serif-italic">real</span> edge.</LineRise>
+            <LineRise delay={0.08}>a <span className="text-muted">real</span> edge.</LineRise>
           </h2>
           <Reveal delay={0.2}>
             <Link href="/register" className="mt-12 inline-flex h-12 items-center gap-2 rounded-full bg-[var(--primary)] px-7 text-[14px] font-medium text-[var(--primary-fg)] transition hover:bg-[var(--primary-hover)]">
