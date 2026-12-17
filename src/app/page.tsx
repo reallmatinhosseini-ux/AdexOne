@@ -1,406 +1,366 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
-import { motion, useScroll, useTransform } from "motion/react";
-import {
-  ArrowRight, ArrowUpRight, Check, Sparkles, Crown, TrendingUp, TrendingDown,
-  Trophy, Users, LineChart, ShieldCheck, Flame, Target, Gem, Medal, Plus, Minus,
-} from "lucide-react";
+import { motion, useInView } from "motion/react";
+import { useRef } from "react";
+import { ArrowUpRight, Check, Minus, Plus } from "lucide-react";
 import { Wordmark } from "@/components/brand";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { ProductShot } from "@/components/product-shot";
-import { Avatar } from "@/components/ui";
-import { RiseLine, Fade, Parallax, Counter, Eyebrow, EASE } from "@/components/landing/bits";
 import { plans } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
 
-const FLAGS = ["🇺🇸", "🇬🇧", "🇯🇵", "🇧🇷", "🇩🇪", "🇸🇬", "🇮🇳", "🇳🇬", "🇮🇹", "🇪🇸", "🇨🇦", "🇦🇺", "🇫🇷", "🇰🇷", "🇿🇦", "🇦🇪"];
+const EASE = [0.16, 1, 0.3, 1] as const;
 
-/* ---------- inline visuals ---------- */
-function AIPanel() {
+/* ---------- primitives ---------- */
+function Reveal({ children, delay = 0, className }: { children: React.ReactNode; delay?: number; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { once: true, amount: 0.15 });
   return (
-    <div className="surface w-full overflow-hidden rounded-[14px] border border-border p-5 shadow-[var(--shadow-lg)]">
-      <div className="flex items-center gap-2 border-b border-border pb-3">
-        <div className="grid h-8 w-8 place-items-center rounded-lg bg-panel-3"><Sparkles size={15} className="text-text" /></div>
-        <span className="text-[13px] font-semibold text-text">Adex Intelligence</span>
-        <span className="ml-auto flex items-center gap-1.5 text-[11px] text-muted"><span className="live-dot h-1.5 w-1.5 rounded-full bg-[var(--positive)]" /> Analyzing 148 trades</span>
-      </div>
-      <div className="mt-4 space-y-3">
-        <div className="ml-auto w-fit max-w-[75%] rounded-2xl rounded-tr-sm bg-[var(--primary)] px-3.5 py-2 text-[12.5px] text-[var(--primary-fg)]">What&apos;s costing me the most?</div>
-        <div className="w-fit max-w-[88%] rounded-2xl rounded-tl-sm border border-border bg-panel-2 px-3.5 py-2.5 text-[12.5px] leading-relaxed text-text-2">
-          Revenge trading. After a loss your win rate collapses to <b className="text-text">38%</b> and risk jumps <b className="text-text">1.8×</b>. A 30-minute cooldown would have saved <b className="text-[var(--positive)]">$3,200</b> this quarter.
-        </div>
-      </div>
-    </div>
+    <motion.div ref={ref} initial={{ opacity: 0, y: 14 }} animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }} transition={{ duration: 0.9, ease: EASE, delay }} className={className}>
+      {children}
+    </motion.div>
   );
 }
 
-const leaders = [
-  { r: 1, n: "Kenji Nakamura", f: "🇯🇵", g: 148.2, t: "Legend" },
-  { r: 2, n: "Sofia Marino", f: "🇮🇹", g: 142.8, t: "Legend" },
-  { r: 3, n: "Lucas Silva", f: "🇧🇷", g: 131.4, t: "Master" },
-  { r: 8, n: "You", f: "🇬🇧", g: 104.6, t: "Expert", me: true },
-];
+function LineRise({ children, delay = 0 }: { children: React.ReactNode; delay?: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true, amount: 0.15 });
+  return (
+    <span ref={ref} className="block overflow-hidden pb-[0.15em]">
+      <motion.span className="block" initial={{ y: "120%" }} animate={inView ? { y: 0 } : { y: "120%" }} transition={{ duration: 1.1, ease: EASE, delay }}>
+        {children}
+      </motion.span>
+    </span>
+  );
+}
 
+function SectionLabel({ children }: { children: React.ReactNode }) {
+  return (
+    <Reveal>
+      <div className="flex items-center gap-3 text-[11px] font-normal uppercase tracking-[0.22em] text-faint">
+        <span className="h-px w-8 bg-border-strong" />
+        {children}
+      </div>
+    </Reveal>
+  );
+}
+
+/* ---------- Page ---------- */
 export default function Landing() {
   const [email, setEmail] = useState("");
   const [joined, setJoined] = useState(false);
-  const [openFaq, setOpenFaq] = useState(0);
-
-  const heroRef = useRef(null);
-  const { scrollYProgress } = useScroll();
-  const bar = scrollYProgress;
-  const { scrollYProgress: heroP } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
-  const heroShotY = useTransform(heroP, [0, 1], [0, 140]);
-  const heroShotScale = useTransform(heroP, [0, 1], [1, 1.06]);
-  const heroTextY = useTransform(heroP, [0, 1], [0, -60]);
+  const [openFaq, setOpenFaq] = useState<number | null>(null);
 
   return (
-    <div className="relative min-h-screen overflow-x-hidden bg-bg">
-      <motion.div className="fixed inset-x-0 top-0 z-[60] h-[2px] origin-left bg-text" style={{ scaleX: bar }} />
-
-      {/* NAV */}
-      <header className="sticky top-0 z-50 px-4 pt-4">
-        <div className="mx-auto flex max-w-6xl items-center justify-between">
-          <Wordmark size={15} />
-          <nav className="glass absolute left-1/2 hidden -translate-x-1/2 items-center gap-0.5 rounded-full border border-border p-1 lg:flex">
-            {[["Edge", "#edge"], ["Performance", "#performance"], ["Compete", "#compete"], ["Pricing", "#pricing"]].map(([l, h]) => (
-              <a key={l} href={h} className="rounded-full px-3.5 py-1.5 text-[13px] font-medium text-muted transition hover:bg-panel-3 hover:text-text">{l}</a>
-            ))}
+    <div className="relative min-h-screen bg-bg">
+      {/* NAV — minimal, hairline */}
+      <header className="sticky top-0 z-50 border-b border-border/60 bg-bg/80 backdrop-blur-xl">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-6">
+          <Wordmark size={13} />
+          <nav className="hidden items-center gap-8 text-[13px] font-normal text-muted md:flex">
+            <a href="#product" className="transition hover:text-text">Product</a>
+            <a href="#pricing" className="transition hover:text-text">Pricing</a>
+            <a href="#faq" className="transition hover:text-text">FAQ</a>
           </nav>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
             <ThemeToggle />
-            <Link href="/login" className="hidden text-[13px] font-medium text-muted transition hover:text-text sm:block">Sign in</Link>
-            <Link href="/register" className="rounded-full bg-[var(--primary)] px-4 py-2 text-[13px] font-semibold text-[var(--primary-fg)] transition hover:bg-[var(--primary-hover)]">Get started</Link>
+            <Link href="/login" className="hidden text-[13px] font-normal text-muted transition hover:text-text sm:block">Sign in</Link>
+            <Link href="/register" className="rounded-full bg-[var(--primary)] px-3.5 py-1.5 text-[13px] font-medium text-[var(--primary-fg)] transition hover:bg-[var(--primary-hover)]">Get started</Link>
           </div>
         </div>
       </header>
 
       {/* ===== HERO ===== */}
-      <section ref={heroRef} className="relative overflow-hidden px-6 pt-20 pb-28 sm:pt-28">
-        {/* Light beam / god-ray */}
-        <div className="pointer-events-none absolute inset-0 overflow-hidden">
-          {/* starfield */}
-          <div className="absolute inset-0" style={{
-            backgroundImage: "radial-gradient(1.4px 1.4px at 18% 22%, color-mix(in srgb,var(--text) 55%,transparent), transparent), radial-gradient(1px 1px at 33% 42%, color-mix(in srgb,var(--text) 40%,transparent), transparent), radial-gradient(1.6px 1.6px at 62% 18%, color-mix(in srgb,var(--text) 50%,transparent), transparent), radial-gradient(1px 1px at 78% 36%, color-mix(in srgb,var(--text) 42%,transparent), transparent), radial-gradient(1.2px 1.2px at 88% 14%, color-mix(in srgb,var(--text) 45%,transparent), transparent), radial-gradient(1px 1px at 48% 10%, color-mix(in srgb,var(--text) 38%,transparent), transparent), radial-gradient(1.3px 1.3px at 8% 48%, color-mix(in srgb,var(--text) 40%,transparent), transparent), radial-gradient(1px 1px at 92% 52%, color-mix(in srgb,var(--text) 36%,transparent), transparent)",
-            maskImage: "radial-gradient(75% 65% at 50% 0%, #000, transparent 80%)",
-          }} />
-          <div className="grid-bg absolute inset-0 opacity-[0.2]" style={{ maskImage: "radial-gradient(70% 60% at 50% 0%, #000, transparent 75%)" }} />
-          {/* source bloom */}
-          <div className="absolute left-1/2 top-[-120px] h-[820px] w-[1200px] -translate-x-1/2" style={{ background: "radial-gradient(42% 54% at 50% 0%, color-mix(in srgb, var(--text) 22%, transparent), transparent 70%)" }} />
-          <div className="absolute left-1/2 top-[-30px] h-10 w-[420px] -translate-x-1/2 rounded-full blur-[40px]" style={{ background: "color-mix(in srgb, var(--text) 55%, transparent)" }} />
-          {/* beam */}
-          <div className="absolute left-1/2 top-0 h-[660px] w-[230px] -translate-x-1/2 blur-[80px]" style={{ background: "linear-gradient(to bottom, color-mix(in srgb, var(--text) 40%, transparent), transparent 66%)" }} />
-          <div className="absolute left-1/2 top-0 h-[640px] w-[3px] -translate-x-1/2 blur-[1.5px]" style={{ background: "linear-gradient(to bottom, color-mix(in srgb, var(--text) 100%, transparent), color-mix(in srgb, var(--text) 20%, transparent) 52%, transparent 84%)" }} />
-          <div className="absolute left-1/2 top-[320px] h-[380px] w-[680px] -translate-x-1/2 blur-[100px]" style={{ background: "radial-gradient(50% 50% at 50% 50%, color-mix(in srgb, var(--text) 11%, transparent), transparent 70%)" }} />
-        </div>
+      <section className="relative mx-auto max-w-6xl px-6 pt-28 pb-24 sm:pt-40 sm:pb-32">
+        <Reveal>
+          <div className="mx-auto flex w-fit items-center gap-2 rounded-full border border-border bg-panel-2/40 px-3 py-1 text-[11.5px] font-normal text-muted backdrop-blur-sm">
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--positive)]" />
+            Early access · Q1 2027
+          </div>
+        </Reveal>
 
-        {/* Floating market cards */}
-        {[
-          { cls: "left-[3%] top-[120px]", name: "Bitcoin", sym: "BTC", price: "$68,284", up: true },
-          { cls: "left-[7%] top-[300px]", name: "Ethereum", sym: "ETH", price: "$3,542", up: false },
-          { cls: "right-[3%] top-[120px]", name: "Gold", sym: "XAU", price: "$2,341", up: true },
-          { cls: "right-[7%] top-[300px]", name: "Nasdaq", sym: "NAS", price: "18,642", up: true },
-        ].map((c, i) => (
-          <motion.div key={c.name} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: EASE, delay: 0.6 + i * 0.12 }}
-            className={cn("absolute z-10 hidden items-center gap-2.5 rounded-xl border border-border bg-panel/60 px-3 py-2 backdrop-blur-md xl:flex", c.cls)}>
-            <div className="grid h-8 w-8 place-items-center rounded-lg bg-panel-3 text-[11px] font-bold text-text">{c.sym[0]}</div>
-            <div><div className="text-[12.5px] font-semibold text-text">{c.name}</div><div className="flex items-center gap-1 text-[11px] text-muted"><span className="tabular">{c.price}</span>{c.up ? <TrendingUp size={11} className="text-[var(--positive)]" /> : <TrendingDown size={11} className="text-[var(--negative)]" />}</div></div>
-          </motion.div>
-        ))}
+        <h1 className="display mx-auto mt-10 max-w-[18ch] text-center text-[clamp(44px,7vw,92px)] font-medium text-text" style={{ lineHeight: 0.98, letterSpacing: "-0.04em" }}>
+          <LineRise delay={0.1}>Your edge,</LineRise>
+          <LineRise delay={0.22}>
+            <span className="serif-italic font-normal text-text">measured</span>
+            <span className="text-muted"> &amp; proven.</span>
+          </LineRise>
+        </h1>
 
-        <motion.div style={{ y: heroTextY }} className="relative z-10 mx-auto max-w-5xl text-center">
-          <Fade>
-            <div className="mx-auto flex w-fit items-center gap-2 rounded-full border border-border bg-panel-2/60 px-3.5 py-1.5 text-[11.5px] font-normal tracking-wide text-muted backdrop-blur-md">
-              <span className="live-dot h-1.5 w-1.5 rounded-full bg-[var(--positive)]" /> The trading intelligence platform
-            </div>
-          </Fade>
+        <Reveal delay={0.4}>
+          <p className="mx-auto mt-8 max-w-[44ch] text-center text-[16px] font-light leading-[1.6] text-muted">
+            Turn raw trading history into a verifiable performance record.
+            Journal, analyze, prove — then compete on the global stage.
+          </p>
+        </Reveal>
 
-          <h1 className="display mt-8 text-[clamp(48px,9vw,112px)] text-text">
-            <RiseLine delay={0.05}>Your edge,</RiseLine>
-            <RiseLine delay={0.15}>
-              <span className="serif-italic text-text">measured</span>
-              <span className="text-muted"> & proven.</span>
-            </RiseLine>
-          </h1>
-
-          <Fade delay={0.3} className="mx-auto mt-8 max-w-[520px] text-[16.5px] font-light leading-[1.55] text-muted">
-            Stop guessing. Turn your raw trading history into a measurable,
-            verifiable edge — then put yourself on the global stage.
-          </Fade>
-
-          <Fade delay={0.42}>
-            <form onSubmit={(e) => { e.preventDefault(); if (email) setJoined(true); }} className="mx-auto mt-10 flex max-w-md flex-col gap-2.5 sm:flex-row">
-              {joined ? (
-                <div className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full border border-border bg-panel-2 text-[13.5px] font-normal text-text"><Check size={16} className="text-[var(--positive)]" /> You&apos;re in. Welcome.</div>
-              ) : (
-                <>
-                  <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" required placeholder="you@email.com" className="h-12 flex-1 rounded-full border border-border bg-panel-2/60 px-5 text-[14px] font-normal text-text placeholder:text-faint backdrop-blur-md focus:border-border-strong focus:outline-none" />
-                  <button type="submit" className="flex h-12 items-center justify-center gap-1.5 rounded-full bg-[var(--primary)] px-6 text-[13.5px] font-medium text-[var(--primary-fg)] transition hover:bg-[var(--primary-hover)]">Claim early access <ArrowRight size={15} /></button>
-                </>
-              )}
-            </form>
-            <div className="mt-5 text-[12px] font-light text-faint">No credit card · 40,000+ traders already in</div>
-          </Fade>
-        </motion.div>
-
-        {/* hero product */}
-        <motion.div style={{ y: heroShotY, scale: heroShotScale }} initial={{ opacity: 0, y: 60 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.1, ease: EASE, delay: 0.4 }} className="relative z-10 mx-auto mt-16 max-w-5xl">
-          <div className="pointer-events-none absolute -inset-x-10 -top-10 bottom-0" style={{ background: "radial-gradient(55% 45% at 50% 20%, color-mix(in srgb, var(--text) 10%, transparent), transparent 70%)" }} />
-          <div className="relative"><ProductShot /></div>
-          <motion.div animate={{ y: [0, -9, 0] }} transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }} className="absolute -left-5 top-20 hidden items-center gap-2 rounded-xl border border-border bg-elevated px-3 py-2 shadow-[var(--shadow-lg)] lg:flex">
-            <Crown size={15} className="text-[var(--warning)]" /><div><div className="text-[10px] text-muted">World rank</div><div className="display text-[14px] font-bold text-text">#8 ↑4</div></div>
-          </motion.div>
-          <motion.div animate={{ y: [0, 9, 0] }} transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }} className="absolute -right-5 bottom-24 hidden rounded-xl border border-border bg-elevated px-3 py-2 shadow-[var(--shadow-lg)] lg:block">
-            <div className="text-[10px] text-muted">Verified gain</div><div className="display text-[16px] font-bold text-[var(--positive)]">+143.5%</div>
-          </motion.div>
-        </motion.div>
-      </section>
-
-      {/* ===== TRUSTED BY ===== */}
-      <section className="relative z-10 mx-auto max-w-5xl px-6 py-14">
-        <Fade className="text-center text-[12px] font-medium uppercase tracking-[0.2em] text-faint">Syncs with the platforms you already trade on</Fade>
-        <div className="mt-7 flex flex-wrap items-center justify-center gap-x-10 gap-y-5 opacity-70">
-          {["MetaTrader 5", "MetaTrader 4", "cTrader", "FTMO", "IC Markets", "Binance", "TradingView"].map((b, i) => (
-            <Fade key={b} delay={i * 0.05}><span className="text-[16px] font-semibold tracking-tight text-muted transition hover:text-text">{b}</span></Fade>
-          ))}
-        </div>
-      </section>
-
-      {/* ===== STATS STRIP ===== */}
-      <section className="relative z-10 border-y border-border">
-        <div className="mx-auto grid max-w-6xl grid-cols-2 divide-x divide-y divide-border sm:grid-cols-4 sm:divide-y-0">
-          {[
-            { v: <Counter to={40} suffix="K+" />, k: "Active traders" },
-            { v: <Counter to={2.4} prefix="$" suffix="B" decimals={1} />, k: "Volume journaled" },
-            { v: <Counter to={190} />, k: "Countries" },
-            { v: <Counter to={11.2} suffix="M" decimals={1} />, k: "Trades analyzed" },
-          ].map((s, i) => (
-            <Fade key={i} delay={i * 0.08} className="px-6 py-8 text-center">
-              <div className="display text-[clamp(28px,4vw,40px)] font-bold text-text">{s.v}</div>
-              <div className="mt-1 text-[12.5px] uppercase tracking-wide text-muted">{s.k}</div>
-            </Fade>
-          ))}
-        </div>
-      </section>
-
-      {/* ===== THE PROBLEM ===== */}
-      <section className="relative mx-auto max-w-6xl px-6 py-28 sm:py-36">
-        <Eyebrow n="01">The problem</Eyebrow>
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1.3fr_1fr] lg:items-end">
-          <h2 className="display text-[clamp(36px,5.5vw,72px)] text-text">
-            <RiseLine>Stop guessing.</RiseLine>
-            <RiseLine delay={0.1}>Start <span className="serif-italic">executing.</span></RiseLine>
-          </h2>
-          <Fade delay={0.2} className="max-w-md text-[16px] leading-relaxed text-muted">
-            Most traders never review their trades. The ones who win treat every position like
-            data. Spreadsheets break. Memory lies. Screenshots get lost. You need a system that
-            holds you accountable — and proves what actually works.
-          </Fade>
-        </div>
-        <div className="mt-14 grid grid-cols-1 gap-4 sm:grid-cols-3">
-          {[
-            { k: "Scattered everywhere", v: "Trades in 5 apps, insights in none." },
-            { k: "No accountability", v: "No record of why you entered — or why you broke your rules." },
-            { k: "Zero proof", v: "A screenshot isn't a track record. It's a claim." },
-          ].map((c, i) => (
-            <Fade key={c.k} delay={i * 0.1}>
-              <div className="h-full rounded-[var(--radius-lg)] border border-border bg-panel-2/40 p-6">
-                <div className="font-mono text-[12px] text-faint">0{i + 1}</div>
-                <div className="mt-6 text-[17px] font-semibold text-text">{c.k}</div>
-                <div className="mt-1.5 text-[13.5px] leading-relaxed text-muted">{c.v}</div>
+        <Reveal delay={0.5}>
+          <div className="mx-auto mt-10 flex max-w-[380px] flex-col items-center gap-3">
+            {joined ? (
+              <div className="flex h-11 w-full items-center justify-center gap-2 rounded-full border border-border bg-panel-2 text-[13px] font-normal text-text">
+                <Check size={15} className="text-[var(--positive)]" /> You&apos;re in. Welcome.
               </div>
-            </Fade>
-          ))}
-        </div>
-      </section>
-
-      {/* ===== THE EDGE (AI) ===== */}
-      <section id="edge" className="relative overflow-hidden border-y border-border bg-bg-2 py-28 sm:py-36">
-        <div className="aurora-a aura absolute h-[420px] w-[420px] bg-white/[0.05]" style={{ top: "10%", left: "-5%" }} />
-        <div className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-14 px-6 lg:grid-cols-2">
-          <div>
-            <Eyebrow n="02">The edge</Eyebrow>
-            <h2 className="display text-[clamp(34px,5vw,64px)] text-text">
-              <RiseLine>Intelligence that</RiseLine>
-              <RiseLine delay={0.1}>knows <span className="serif-italic">your game.</span></RiseLine>
-            </h2>
-            <Fade delay={0.2} className="mt-7 max-w-md text-[16px] leading-relaxed text-muted">
-              Our AI studies your actual history — not generic advice. It finds your edge, exposes
-              your leaks, and tells you exactly what to fix next. Grounded in your real trades,
-              every single time.
-            </Fade>
-            <div className="mt-7 space-y-3">
-              {["Behavioral pattern detection", "Session & strategy edge analysis", "Weekly performance reviews, written for you"].map((f, i) => (
-                <Fade key={f} delay={0.3 + i * 0.08}><div className="flex items-center gap-3 text-[14.5px] text-text-2"><span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-panel-3"><Check size={13} className="text-text" /></span>{f}</div></Fade>
-              ))}
-            </div>
+            ) : (
+              <form onSubmit={(e) => { e.preventDefault(); if (email) setJoined(true); }} className="relative w-full">
+                <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" required placeholder="you@email.com"
+                  className="h-12 w-full rounded-full border border-border bg-panel-2/60 pl-5 pr-[130px] text-[14px] font-normal text-text placeholder:text-faint backdrop-blur-sm focus:border-border-strong focus:outline-none" />
+                <button type="submit" className="absolute right-[5px] top-1/2 flex h-[38px] -translate-y-1/2 items-center gap-1.5 rounded-full bg-[var(--primary)] px-4 text-[13px] font-medium text-[var(--primary-fg)] transition hover:bg-[var(--primary-hover)]">
+                  Get access
+                </button>
+              </form>
+            )}
+            <div className="text-[11.5px] font-light text-faint">No credit card · Free forever plan available</div>
           </div>
-          <Parallax range={40}><Fade delay={0.2}><AIPanel /></Fade></Parallax>
+        </Reveal>
+
+        {/* Product shot — clean frame, subtle ambient */}
+        <div className="relative mx-auto mt-24 max-w-5xl">
+          <div className="pointer-events-none absolute -inset-x-16 -top-20 bottom-0" style={{ background: "radial-gradient(45% 55% at 50% 10%, color-mix(in srgb, var(--text) 5%, transparent), transparent 72%)" }} />
+          <Reveal delay={0.1}>
+            <div className="relative rounded-[16px] border border-border bg-panel p-1.5 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.5)]">
+              <ProductShot />
+            </div>
+          </Reveal>
         </div>
       </section>
 
-      {/* ===== YOUR PERFORMANCE ===== */}
-      <section id="performance" className="relative mx-auto max-w-6xl px-6 py-28 sm:py-36">
-        <div className="text-center">
-          <Eyebrow n="03"><span className="mx-auto">Your performance</span></Eyebrow>
-          <h2 className="display text-[clamp(36px,5.5vw,72px)] text-text">
-            <RiseLine>Every trade</RiseLine>
-            <RiseLine delay={0.1}>has a <span className="serif-italic">story.</span></RiseLine>
+      {/* ===== TRUSTED ===== */}
+      <section className="mx-auto max-w-5xl border-t border-border px-6 py-16">
+        <Reveal>
+          <div className="text-center text-[11px] font-normal uppercase tracking-[0.22em] text-faint">
+            Connects with the brokers you already use
+          </div>
+        </Reveal>
+        <Reveal delay={0.1}>
+          <div className="mt-10 flex flex-wrap items-center justify-center gap-x-12 gap-y-6 opacity-60">
+            {["MetaTrader 5", "MetaTrader 4", "cTrader", "FTMO", "IC Markets", "Binance", "TradingView"].map((b) => (
+              <span key={b} className="text-[15px] font-normal tracking-tight text-muted transition hover:text-text">{b}</span>
+            ))}
+          </div>
+        </Reveal>
+      </section>
+
+      {/* ===== SECTION 1 — The problem ===== */}
+      <section className="mx-auto max-w-5xl px-6 py-32 sm:py-40">
+        <SectionLabel>01 — The problem</SectionLabel>
+        <div className="mt-10 grid grid-cols-1 gap-16 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
+          <h2 className="display text-[clamp(32px,4.5vw,52px)] font-medium text-text" style={{ letterSpacing: "-0.035em", lineHeight: 1.02 }}>
+            <LineRise>Trading without</LineRise>
+            <LineRise delay={0.08}>a <span className="serif-italic">record</span></LineRise>
+            <LineRise delay={0.16}>is just <span className="serif-italic">hope.</span></LineRise>
           </h2>
-          <Fade delay={0.2} className="mx-auto mt-6 max-w-xl text-[16px] leading-relaxed text-muted">
-            Equity curves, R-multiples, drawdown, expectancy, session breakdowns — the full
-            anatomy of your edge, visualized beautifully.
-          </Fade>
-        </div>
-        <Parallax range={50} className="mt-14">
-          <Fade><div className="relative mx-auto max-w-4xl">
-            <div className="pointer-events-none absolute -inset-x-10 -top-10 bottom-0" style={{ background: "radial-gradient(50% 45% at 50% 10%, color-mix(in srgb, var(--text) 8%, transparent), transparent 70%)" }} />
-            <div className="relative"><ProductShot /></div>
-          </div></Fade>
-        </Parallax>
-        <div className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-4">
-          {[["Win rate", 66.2, "%"], ["Profit factor", 5.0, ""], ["Avg R", 1.0, "R"], ["Consistency", 91, ""]].map(([k, n, s], i) => (
-            <Fade key={k as string} delay={i * 0.08} className="rounded-[var(--radius-lg)] border border-border bg-panel-2/40 p-5 text-center">
-              <div className="display text-[clamp(24px,3.4vw,34px)] font-bold text-text"><Counter to={n as number} suffix={s as string} decimals={(n as number) % 1 ? 1 : 0} /></div>
-              <div className="mt-1 text-[12px] uppercase tracking-wide text-muted">{k}</div>
-            </Fade>
-          ))}
+          <Reveal delay={0.1} className="flex flex-col justify-end">
+            <p className="text-[16px] font-light leading-[1.65] text-muted">
+              Spreadsheets break. Memory lies. Screenshots get lost.
+              Without a clean record of every decision, you can&apos;t see
+              which patterns make you money — and which quietly bleed you.
+            </p>
+            <p className="mt-4 text-[16px] font-light leading-[1.65] text-muted">
+              The best traders in the world treat every trade like data.
+              So should you.
+            </p>
+          </Reveal>
         </div>
       </section>
 
-      {/* ===== THE COMPETITION ===== */}
-      <section id="compete" className="relative overflow-hidden border-y border-border bg-bg-2 py-28 sm:py-36">
-        <div className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-14 px-6 lg:grid-cols-2">
-          <div>
-            <Eyebrow n="04">The competition</Eyebrow>
-            <h2 className="display text-[clamp(34px,5vw,64px)] text-text">
-              <RiseLine>The next level</RiseLine>
-              <RiseLine delay={0.1}>is <span className="serif-italic">earned.</span></RiseLine>
-            </h2>
-            <Fade delay={0.2} className="mt-7 max-w-md text-[16px] leading-relaxed text-muted">
-              Climb from your country leaderboard to #1 Trader Worldwide. Verified, risk-adjusted,
-              impossible to fake. Weekly, monthly, all-time. Earn your tier.
-            </Fade>
-            <div className="mt-7 flex flex-wrap gap-2.5">
-              {["Legend", "Master", "Expert", "Pro"].map((t) => <span key={t} className="rounded-full border border-border bg-panel px-3 py-1 text-[12px] font-semibold text-text-2">{t}</span>)}
-            </div>
-          </div>
-          <Parallax range={40}>
-            <Fade delay={0.15}>
-              <div className="surface overflow-hidden rounded-[14px] border border-border shadow-[var(--shadow-lg)]">
-                <div className="flex items-center gap-2 border-b border-border px-4 py-3 text-[12px] font-semibold uppercase tracking-wide text-[var(--warning)]"><Crown size={14} /> Global rankings · all-time</div>
-                {leaders.map((l) => (
-                  <div key={l.r} className={cn("flex items-center gap-3 border-b border-border px-4 py-3 last:border-0", l.me && "bg-panel-2")}>
-                    <span className={cn("display w-6 text-[16px] font-bold", l.r === 1 ? "text-[var(--warning)]" : "text-muted")}>{l.r}</span>
-                    <span className="text-[16px]">{l.f}</span>
-                    <Avatar name={l.n} size={30} />
-                    <span className="flex-1 text-[13.5px] font-semibold text-text">{l.n}{l.me && <span className="ml-1.5 rounded-full bg-panel-3 px-1.5 py-0.5 text-[10px] text-muted">You</span>}</span>
-                    <span className="rounded-full bg-panel-3 px-2 py-0.5 text-[10.5px] font-semibold text-muted">{l.t}</span>
-                    <span className="tabular w-16 text-right text-[14px] font-bold text-[var(--positive)]">+{l.g}%</span>
-                  </div>
+      {/* ===== SECTION 2 — Intelligence ===== */}
+      <section id="product" className="relative border-t border-border bg-bg-2">
+        <div className="mx-auto max-w-6xl px-6 py-32 sm:py-40">
+          <SectionLabel>02 — Intelligence</SectionLabel>
+          <div className="mt-10 grid grid-cols-1 items-start gap-16 lg:grid-cols-2 lg:gap-24">
+            <div>
+              <h2 className="display text-[clamp(32px,4.5vw,56px)] font-medium text-text" style={{ letterSpacing: "-0.035em", lineHeight: 1.02 }}>
+                <LineRise>An AI trained on</LineRise>
+                <LineRise delay={0.08}><span className="serif-italic">your</span> trading, not</LineRise>
+                <LineRise delay={0.16}>someone else&apos;s.</LineRise>
+              </h2>
+              <Reveal delay={0.2} className="mt-6 max-w-md text-[15.5px] font-light leading-[1.65] text-muted">
+                Every insight is grounded in your actual trades. Find your session edge,
+                catch the patterns you don&apos;t see yourself, and know exactly what to fix next.
+              </Reveal>
+              <div className="mt-10 space-y-5">
+                {[
+                  "Behavioral pattern detection",
+                  "Session, strategy & R-multiple edge",
+                  "Weekly reviews written for you",
+                ].map((f, i) => (
+                  <Reveal key={f} delay={0.3 + i * 0.08}>
+                    <div className="flex items-start gap-3 text-[14.5px] font-normal text-text-2">
+                      <span className="mt-1.5 h-px w-6 bg-border-strong" />
+                      {f}
+                    </div>
+                  </Reveal>
                 ))}
               </div>
-            </Fade>
-          </Parallax>
+            </div>
+
+            <Reveal delay={0.2}>
+              <div className="rounded-[14px] border border-border bg-panel/80 p-6 backdrop-blur">
+                <div className="flex items-center gap-2 border-b border-border pb-4 text-[11.5px] font-normal tracking-wide text-muted">
+                  <div className="h-5 w-5 rounded-full bg-text/10" />
+                  Adex Intelligence
+                  <span className="ml-auto flex items-center gap-1.5 text-faint">
+                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--positive)]" />
+                    148 trades analyzed
+                  </span>
+                </div>
+                <div className="mt-5 space-y-3.5">
+                  <div className="ml-auto w-fit max-w-[75%] rounded-2xl rounded-tr-md bg-[var(--primary)] px-4 py-2 text-[13px] font-normal text-[var(--primary-fg)]">
+                    What is costing me the most?
+                  </div>
+                  <div className="w-fit max-w-[88%] rounded-2xl rounded-tl-md border border-border bg-panel-2 px-4 py-3 text-[13px] font-light leading-[1.6] text-text-2">
+                    Revenge trading. After a loss, your win rate drops to <span className="font-medium text-text">38%</span> and
+                    risk rises <span className="font-medium text-text">1.8×</span>. A 30-minute cooldown rule would have
+                    saved <span className="font-medium text-[var(--positive)]">$3,200</span> last quarter.
+                  </div>
+                </div>
+              </div>
+            </Reveal>
+          </div>
         </div>
       </section>
 
-      {/* ===== THE COMMUNITY ===== */}
-      <section className="relative mx-auto max-w-6xl px-6 py-28 text-center sm:py-36">
-        <Eyebrow n="05"><span className="mx-auto">The community</span></Eyebrow>
-        <h2 className="display text-[clamp(40px,7vw,96px)] text-text">
-          <RiseLine><Counter to={40} suffix="K" /> traders.</RiseLine>
-          <RiseLine delay={0.1}>One <span className="serif-italic">standard.</span></RiseLine>
-        </h2>
-        <Fade delay={0.2} className="mx-auto mt-7 max-w-xl text-[16px] leading-relaxed text-muted">
-          Join verified, country-based communities. Share insights, follow the best, and prove your
-          performance to a global network that only respects real results.
-        </Fade>
-      </section>
-      <div className="relative overflow-hidden border-y border-border py-8">
-        <div className="marquee flex w-max gap-12 text-[34px]">{[...FLAGS, ...FLAGS].map((f, i) => <span key={i} className="opacity-70">{f}</span>)}</div>
-        <div className="pointer-events-none absolute inset-y-0 left-0 w-28 bg-gradient-to-r from-bg to-transparent" />
-        <div className="pointer-events-none absolute inset-y-0 right-0 w-28 bg-gradient-to-l from-bg to-transparent" />
-      </div>
-
-      {/* ===== PROGRESSION ===== */}
-      <section className="relative mx-auto max-w-6xl px-6 py-28 sm:py-36">
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_1.1fr] lg:items-center">
-          <div>
-            <Eyebrow n="06">The future</Eyebrow>
-            <h2 className="display text-[clamp(34px,5vw,64px)] text-text">
-              <RiseLine>Outperform</RiseLine>
-              <RiseLine delay={0.1}><span className="serif-italic">yourself.</span></RiseLine>
-            </h2>
-            <Fade delay={0.2} className="mt-7 max-w-md text-[16px] leading-relaxed text-muted">
-              Unlock achievements, build streaks, and climb prestige tiers as your discipline
-              compounds. Progression that rewards the process — never the gamble.
-            </Fade>
-          </div>
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-            {([[Flame, "90-Day Streak"], [ShieldCheck, "Risk Master"], [Target, "Top 1%"], [Trophy, "Century"], [Gem, "Diamond Hands"], [Crown, "Country #1"]] as const).map(([Icon, name], i) => (
-              <Fade key={name} delay={i * 0.06}>
-                <div className="flex flex-col items-center rounded-[var(--radius-lg)] border border-border bg-panel-2/40 p-5 text-center">
-                  <div className="grid h-11 w-11 place-items-center rounded-xl bg-panel-3"><Icon size={19} className="text-text" /></div>
-                  <div className="mt-2.5 text-[12.5px] font-semibold text-text">{name}</div>
+      {/* ===== SECTION 3 — Compete ===== */}
+      <section className="mx-auto max-w-6xl px-6 py-32 sm:py-40">
+        <SectionLabel>03 — Compete</SectionLabel>
+        <div className="mt-10 grid grid-cols-1 items-start gap-16 lg:grid-cols-2 lg:gap-24">
+          <Reveal>
+            <div className="overflow-hidden rounded-[14px] border border-border bg-panel">
+              <div className="flex items-center justify-between border-b border-border px-5 py-3.5">
+                <div className="text-[11.5px] font-normal uppercase tracking-wide text-faint">Global · All time</div>
+                <div className="text-[11.5px] font-normal text-muted">Verified</div>
+              </div>
+              {[
+                { r: 1, n: "Kenji Nakamura", f: "🇯🇵", g: "+148.2%" },
+                { r: 2, n: "Sofia Marino", f: "🇮🇹", g: "+142.8%" },
+                { r: 3, n: "Lucas Silva", f: "🇧🇷", g: "+131.4%" },
+                { r: 8, n: "You", f: "🇬🇧", g: "+104.6%", me: true },
+              ].map((x) => (
+                <div key={x.r} className={cn("flex items-center gap-4 border-b border-border px-5 py-3.5 last:border-0", x.me && "bg-panel-2")}>
+                  <span className={cn("w-5 font-normal tabular-nums", x.r === 1 ? "text-text" : "text-muted")}>{x.r}</span>
+                  <span>{x.f}</span>
+                  <span className="flex-1 text-[13.5px] font-normal text-text">{x.n}{x.me && <span className="ml-2 rounded-full bg-panel-3 px-2 py-0.5 text-[10px] text-muted">You</span>}</span>
+                  <span className="text-[13.5px] font-normal tabular-nums text-[var(--positive)]">{x.g}</span>
                 </div>
-              </Fade>
-            ))}
+              ))}
+            </div>
+          </Reveal>
+          <div>
+            <h2 className="display text-[clamp(32px,4.5vw,56px)] font-medium text-text" style={{ letterSpacing: "-0.035em", lineHeight: 1.02 }}>
+              <LineRise>Climb from</LineRise>
+              <LineRise delay={0.08}>your country to</LineRise>
+              <LineRise delay={0.16}><span className="serif-italic">number one.</span></LineRise>
+            </h2>
+            <Reveal delay={0.2} className="mt-6 max-w-md text-[15.5px] font-light leading-[1.65] text-muted">
+              Weekly, monthly, all-time. Country and global. Rankings are
+              verified, risk-adjusted, and impossible to fake. Earn your tier.
+            </Reveal>
           </div>
         </div>
       </section>
 
       {/* ===== PRICING ===== */}
-      <section id="pricing" className="relative mx-auto max-w-6xl px-6 py-24">
-        <div className="text-center">
-          <Eyebrow n="07"><span className="mx-auto">Pricing</span></Eyebrow>
-          <h2 className="display text-[clamp(36px,5.5vw,72px)] text-text"><RiseLine>Start <span className="serif-italic">free.</span> Forever.</RiseLine></h2>
-          <Fade delay={0.15} className="mx-auto mt-5 text-[15.5px] text-muted">No card to start. Upgrade when you&apos;re ready to prove it.</Fade>
+      <section id="pricing" className="border-t border-border">
+        <div className="mx-auto max-w-6xl px-6 py-32 sm:py-40">
+          <div className="text-center">
+            <SectionLabel><span className="mx-auto">Pricing</span></SectionLabel>
+            <h2 className="display mx-auto mt-8 max-w-[18ch] text-[clamp(32px,5vw,60px)] font-medium text-text" style={{ letterSpacing: "-0.035em", lineHeight: 1.02 }}>
+              <LineRise>Start <span className="serif-italic">free.</span></LineRise>
+              <LineRise delay={0.08}>Forever.</LineRise>
+            </h2>
+            <Reveal delay={0.2}>
+              <p className="mx-auto mt-6 max-w-md text-[15px] font-light text-muted">
+                Upgrade only when you need auto-sync, verified competitions, and unlimited AI.
+              </p>
+            </Reveal>
+          </div>
+          <div className="mx-auto mt-16 grid max-w-5xl grid-cols-1 gap-5 lg:grid-cols-3">
+            {plans.map((p, i) => (
+              <Reveal key={p.id} delay={i * 0.08}>
+                <div className={cn("flex h-full flex-col rounded-[16px] border p-7", p.highlight ? "border-text/20 bg-panel-2" : "border-border bg-panel")}>
+                  <div className="flex items-center justify-between">
+                    <div className="text-[14px] font-medium text-text">{p.name}</div>
+                    {p.highlight && <span className="rounded-full border border-border-strong bg-panel-3 px-2 py-0.5 text-[10.5px] font-normal text-text">Popular</span>}
+                  </div>
+                  <div className="mt-1 text-[12.5px] font-light text-muted">{p.tagline}</div>
+                  <div className="mt-6 flex items-baseline gap-1.5">
+                    <span className="display text-[44px] font-normal text-text" style={{ letterSpacing: "-0.04em" }}>${p.price}</span>
+                    <span className="text-[12.5px] font-light text-muted">{p.price === 0 ? "forever" : "/ month"}</span>
+                  </div>
+                  <Link href="/register" className={cn("mt-6 flex h-10 items-center justify-center rounded-full text-[13.5px] font-medium transition", p.highlight ? "bg-[var(--primary)] text-[var(--primary-fg)] hover:bg-[var(--primary-hover)]" : "border border-border-strong text-text hover:bg-panel-3")}>
+                    {p.price === 0 ? "Get started" : "Start trial"}
+                  </Link>
+                  <div className="mt-7 space-y-3 border-t border-border pt-6">
+                    {p.features.map((f) => (
+                      <div key={f} className="flex items-start gap-2.5 text-[13px] font-light text-text-2">
+                        <Check size={14} className="mt-[3px] shrink-0 text-faint" /> {f}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </Reveal>
+            ))}
+          </div>
         </div>
-        <div className="mt-14 grid grid-cols-1 gap-5 lg:grid-cols-3">
-          {plans.map((p, i) => (
-            <Fade key={p.id} delay={i * 0.1}>
-              <div className={cn("relative flex h-full flex-col rounded-[var(--radius-xl)] border p-7", p.highlight ? "border-transparent bg-panel-2 gradient-border shadow-[var(--shadow-lg)] lg:-mt-3 lg:pb-10" : "surface border-border")}>
-                {p.highlight && <span className="absolute -top-3 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full bg-[var(--primary)] px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-[var(--primary-fg)]"><Sparkles size={11} /> Most popular</span>}
-                <div className="text-[16px] font-semibold text-text">{p.name}</div>
-                <div className="mt-1 text-[12.5px] text-muted">{p.tagline}</div>
-                <div className="mt-5 flex items-baseline gap-1.5"><span className="display text-[48px] font-bold text-text">${p.price}</span><span className="text-[13px] text-muted">{p.price === 0 ? "forever" : "/mo"}</span></div>
-                <Link href="/register" className={cn("mt-6 flex h-11 items-center justify-center rounded-full text-[14px] font-semibold transition", p.highlight ? "bg-[var(--primary)] text-[var(--primary-fg)] hover:bg-[var(--primary-hover)]" : "border border-border-strong text-text hover:bg-panel-3")}>{p.price === 0 ? "Get started free" : p.cta}</Link>
-                <div className="mt-6 space-y-2.5 border-t border-border pt-6">{p.features.map((f) => <div key={f} className="flex items-start gap-2.5 text-[13px] text-text-2"><Check size={15} className="mt-0.5 shrink-0 text-text" /> {f}</div>)}</div>
-              </div>
-            </Fade>
+      </section>
+
+      {/* ===== FAQ ===== */}
+      <section id="faq" className="mx-auto max-w-3xl border-t border-border px-6 py-32">
+        <div className="text-center">
+          <SectionLabel><span className="mx-auto">FAQ</span></SectionLabel>
+          <h2 className="display mt-8 text-[clamp(30px,4vw,48px)] font-medium text-text" style={{ letterSpacing: "-0.035em" }}>
+            <LineRise>Questions, <span className="serif-italic">answered.</span></LineRise>
+          </h2>
+        </div>
+        <div className="mt-14 divide-y divide-border border-y border-border">
+          {[
+            { q: "Is Adex ONE really free?", a: "Yes. The Starter plan is free forever. No credit card required. Upgrade only when you want auto-sync, unlimited AI, and verified competitions." },
+            { q: "How does broker sync work?", a: "We use read-only investor credentials. Adex ONE can never trade or withdraw — only read your history." },
+            { q: "What makes performance verified?", a: "Verified stats come straight from your broker and cannot be edited. That is what makes your public profile trustworthy." },
+            { q: "Which platforms do you support?", a: "MetaTrader 4, MetaTrader 5, cTrader, and major crypto exchanges. New integrations added monthly." },
+          ].map((f, i) => (
+            <div key={f.q}>
+              <button onClick={() => setOpenFaq(openFaq === i ? null : i)} className="flex w-full items-center justify-between gap-4 py-6 text-left">
+                <span className="text-[16px] font-normal text-text">{f.q}</span>
+                <span className="text-muted">{openFaq === i ? <Minus size={16} /> : <Plus size={16} />}</span>
+              </button>
+              <motion.div initial={false} animate={{ height: openFaq === i ? "auto" : 0, opacity: openFaq === i ? 1 : 0 }} transition={{ duration: 0.3, ease: EASE }} className="overflow-hidden">
+                <p className="pb-6 pr-12 text-[14.5px] font-light leading-[1.65] text-muted">{f.a}</p>
+              </motion.div>
+            </div>
           ))}
         </div>
       </section>
 
       {/* ===== FINAL CTA ===== */}
-      <section className="relative overflow-hidden px-6 py-32 sm:py-44">
-        <div className="aurora-a aura absolute h-[520px] w-[640px] bg-white/[0.07]" style={{ top: "0%", left: "20%" }} />
-        <div className="grid-bg pointer-events-none absolute inset-0 opacity-[0.3]" />
-        <div className="relative z-10 mx-auto max-w-4xl text-center">
-          <h2 className="display text-[clamp(44px,8vw,112px)] text-text">
-            <RiseLine>Built to</RiseLine>
-            <RiseLine delay={0.1}><span className="serif-italic">dominate.</span></RiseLine>
+      <section className="relative overflow-hidden border-t border-border">
+        <div className="mx-auto max-w-5xl px-6 py-40 text-center sm:py-48">
+          <h2 className="display mx-auto max-w-[16ch] text-[clamp(44px,8vw,112px)] font-medium text-text" style={{ letterSpacing: "-0.04em", lineHeight: 0.96 }}>
+            <LineRise>Trade with</LineRise>
+            <LineRise delay={0.08}>a <span className="serif-italic">real</span> edge.</LineRise>
           </h2>
-          <Fade delay={0.25} className="mx-auto mt-8 max-w-lg text-[16.5px] text-muted">The only trading journal built for traders who refuse to stay average. Your edge starts now.</Fade>
-          <Fade delay={0.38}>
-            <Link href="/register" className="mt-9 inline-flex h-[52px] items-center gap-2 rounded-full bg-[var(--primary)] px-8 text-[15px] font-semibold text-[var(--primary-fg)] transition hover:bg-[var(--primary-hover)]">Claim your edge — free <ArrowRight size={17} /></Link>
-          </Fade>
+          <Reveal delay={0.2}>
+            <Link href="/register" className="mt-12 inline-flex h-12 items-center gap-2 rounded-full bg-[var(--primary)] px-7 text-[14px] font-medium text-[var(--primary-fg)] transition hover:bg-[var(--primary-hover)]">
+              Start free — no credit card <ArrowUpRight size={15} />
+            </Link>
+          </Reveal>
+          <Reveal delay={0.3}>
+            <div className="mt-5 text-[12px] font-light text-faint">Join 40,000+ traders building verified track records</div>
+          </Reveal>
         </div>
       </section>
 
       {/* FOOTER */}
       <footer className="border-t border-border">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-6 py-8 text-[12.5px] text-faint sm:flex-row">
-          <Wordmark size={12} tone="muted" />
-          <div className="flex items-center gap-5">
-            <a href="#edge" className="hover:text-text">Edge</a>
-            <a href="#compete" className="hover:text-text">Compete</a>
+        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-6 py-10 sm:flex-row sm:items-center">
+          <Wordmark size={11} tone="muted" />
+          <div className="flex items-center gap-6 text-[12.5px] font-light text-faint">
+            <a href="#product" className="hover:text-text">Product</a>
             <Link href="/pricing" className="hover:text-text">Pricing</Link>
             <Link href="/login" className="hover:text-text">Sign in</Link>
-            <span>© 2027 Adex ONE</span>
+            <span>© 2027</span>
           </div>
         </div>
       </footer>
