@@ -62,7 +62,7 @@ export default function PricingPage() {
                   <span className="text-[13px] text-muted">/mo</span>
                 </div>
                 <div className="mt-1 text-[12px] text-faint">{p.accounts}{cycle === "annual" && p.price > 0 ? " · billed annually" : ""}</div>
-                <Link href="/login" className={cn("mt-5 flex h-11 items-center justify-center rounded-[var(--radius-md)] text-[14px] font-semibold transition", p.highlight ? "bg-[var(--primary)] text-[var(--primary-fg)] hover:bg-[var(--primary-hover)]" : "border border-border-strong text-text hover:bg-panel-3")}>
+                <Link href="/settings/billing" className={cn("mt-5 flex h-11 items-center justify-center rounded-[var(--radius-md)] text-[14px] font-semibold transition", p.highlight ? "bg-[var(--primary)] text-[var(--primary-fg)] hover:bg-[var(--primary-hover)]" : "border border-border-strong text-text hover:bg-panel-3")}>
                   {p.current ? "Current plan" : p.cta}
                 </Link>
                 <div className="mt-6 space-y-2.5 border-t border-border pt-5">
