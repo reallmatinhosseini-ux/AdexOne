@@ -1,0 +1,91 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { prisma } from "@/lib/db";
+import { requireAdmin } from "@/lib/auth";
+import { processTransaction, activateSubscriptionForInvoice } from "@/lib/payments/matcher";
+import { pollAllWallets } from "@/lib/payments/monitor";
+
+/* Trigger a manual reconciliation pass. */
+export async function triggerPaymentSync() {
+  const admin = await requireAdmin();
+  const result = await pollAllWallets();
+  await prisma.auditLog.create({
+    data: { actorId: admin.id, action: "ADMIN_PAYMENT_SYNC", meta: { result } },
+  });
+  revalidatePath("/admin");
+  revalidatePath("/admin/payments");
+  return result;
+}
+
+/** Manually resolve an exception as admin. */
+export async function resolveException(id: string, note?: string) {
+  const admin = await requireAdmin();
+  const exc = await prisma.paymentException.update({
+    where: { id },
+    data: { status: "RESOLVED", resolvedBy: admin.id, resolvedAt: new Date() },
+  });
+  await prisma.auditLog.create({
+    data: { actorId: admin.id, action: "EXCEPTION_RESOLVED", target: id, meta: { note } },
+  });
+  revalidatePath("/admin/payments");
+  return exc;
+}
+
+/** Manually force-activate a subscription from an invoice (use with care). */
+export async function forceActivateInvoice(invoiceId: string) {
+  const admin = await requireAdmin();
+  await activateSubscriptionForInvoice(invoiceId);
+  await prisma.auditLog.create({
+    data: { actorId: admin.id, action: "ADMIN_FORCE_ACTIVATE", target: invoiceId },
+  });
+  revalidatePath("/admin/payments");
+}
+
+/** Attach an orphan tx to an invoice (manual rescue). */
+export async function reattachTransaction(txId: string, invoiceId: string) {
+  const admin = await requireAdmin();
+  const tx = await prisma.paymentTransaction.update({
+    where: { id: txId },
+    data: { invoiceId, matchStatus: "MATCHED" },
+  });
+  await processTransaction({
+    txHash: tx.txHash,
+    network: tx.network,
+    toAddress: tx.toAddress,
+    fromAddress: tx.fromAddress ?? undefined,
+    amount: tx.amount.toString(),
+    tokenSymbol: tx.tokenSymbol,
+    confirmations: Math.max(tx.confirmations, 1),
+    raw: tx.raw,
+  }).catch(() => {});
+  await prisma.auditLog.create({
+    data: { actorId: admin.id, action: "ADMIN_TX_REATTACH", target: txId, meta: { invoiceId } },
+  });
+  revalidatePath("/admin/payments");
+}
+
+/** Admin: toggle user role. */
+export async function setUserRole(userId: string, role: "USER" | "ADMIN") {
+  const admin = await requireAdmin();
+  await prisma.user.update({ where: { id: userId }, data: { role } });
+  await prisma.auditLog.create({
+    data: { actorId: admin.id, action: "USER_ROLE_CHANGE", target: userId, meta: { role } },
+  });
+  revalidatePath("/admin/users");
+}
+
+/** Admin: upsert a receiving wallet for a network. */
+export async function upsertReceivingWallet(input: { network: "TRC20" | "ERC20" | "BEP20"; address: string; label?: string; active?: boolean }) {
+  const admin = await requireAdmin();
+  const w = await prisma.receivingWallet.upsert({
+    where: { network: input.network },
+    create: { network: input.network, address: input.address, label: input.label, active: input.active ?? true },
+    update: { address: input.address, label: input.label, active: input.active ?? true },
+  });
+  await prisma.auditLog.create({
+    data: { actorId: admin.id, action: "WALLET_UPSERT", target: w.id, meta: input },
+  });
+  revalidatePath("/admin/payments");
+  return w;
+}

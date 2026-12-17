@@ -1,0 +1,586 @@
+// Adex ONE — production schema
+// Postgres via Prisma. Add DATABASE_URL to .env and run `npx prisma migrate dev`.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/* ============ Auth / Users ============ */
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum PlanTier {
+  STARTER
+  PRO
+  ELITE
+}
+
+enum SubscriptionStatus {
+  TRIALING
+  ACTIVE
+  PAST_DUE
+  CANCELED
+  INCOMPLETE
+}
+
+enum Visibility {
+  PUBLIC
+  PRIVATE
+}
+
+model User {
+  id                 String    @id @default(cuid())
+  email              String    @unique
+  emailVerified      DateTime?
+  passwordHash       String?
+  name               String
+  handle             String    @unique
+  avatarUrl          String?
+  bio                String?
+  country            String?
+  title              String?
+  experience         String?
+  role               Role      @default(USER)
+  visibility         Visibility @default(PRIVATE)
+  shareWinRate       Boolean   @default(false)
+  shareReturn        Boolean   @default(false)
+  sharePnl           Boolean   @default(false)
+  shareHistory       Boolean   @default(false)
+  shareAchievements  Boolean   @default(true)
+  shareCommunity     Boolean   @default(true)
+  stripeCustomerId   String?   @unique
+  onboardingComplete Boolean   @default(false)
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+  lastLoginAt        DateTime?
+
+  accounts           TradingAccount[]
+  trades             Trade[]
+  posts              Post[]
+  comments           Comment[]
+  likes              Like[]
+  followers          Follow[]       @relation("UserFollowers")
+  following          Follow[]       @relation("UserFollowing")
+  sentMessages       Message[]      @relation("MessageSender")
+  conversations      ConversationUser[]
+  memberships        CommunityMember[]
+  ownedCommunities   Community[]    @relation("CommunityOwner")
+  subscription       Subscription?
+  payments           Payment[]
+  invoices           Invoice[]
+  sessions           Session[]
+  verificationTokens VerificationToken[]
+  achievements       UserAchievement[]
+  auditLogs          AuditLog[]
+
+  @@index([handle])
+  @@index([createdAt])
+}
+
+model Session {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token      String   @unique
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  ipAddress  String?
+  userAgent  String?
+
+  @@index([token])
+  @@index([userId])
+}
+
+model VerificationToken {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  email     String
+  token     String   @unique
+  type      String   // "EMAIL_VERIFY" | "PASSWORD_RESET"
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([email])
+  @@index([token])
+}
+
+/* ============ Trading data ============ */
+
+enum TradingPlatform {
+  MT4
+  MT5
+  CTRADER
+  BINANCE
+  MANUAL
+}
+
+enum AccountKind {
+  LIVE
+  DEMO
+  FUNDED
+}
+
+enum SyncStatus {
+  SYNCED
+  SYNCING
+  ERROR
+  DISCONNECTED
+}
+
+model TradingAccount {
+  id             String          @id @default(cuid())
+  userId         String
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  broker         String
+  platform       TradingPlatform
+  login          String
+  kind           AccountKind     @default(LIVE)
+  balance        Float           @default(0)
+  equity         Float           @default(0)
+  currency       String          @default("USD")
+  leverage       String?
+  status         SyncStatus      @default(DISCONNECTED)
+  verified       Boolean         @default(false)
+  visibility     Visibility      @default(PRIVATE)
+  lastSyncAt     DateTime?
+  openPositions  Int             @default(0)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  trades         Trade[]
+
+  @@index([userId])
+}
+
+enum TradeDirection {
+  LONG
+  SHORT
+}
+
+enum TradeStatus {
+  WIN
+  LOSS
+  BREAKEVEN
+  OPEN
+}
+
+enum TradeSession {
+  LONDON
+  NEW_YORK
+  ASIA
+  SYDNEY
+}
+
+enum AssetClass {
+  FOREX
+  CRYPTO
+  INDICES
+  STOCKS
+  COMMODITIES
+  OPTIONS
+  FUTURES
+}
+
+model Trade {
+  id            String          @id @default(cuid())
+  userId        String
+  user          User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accountId     String?
+  account       TradingAccount? @relation(fields: [accountId], references: [id], onDelete: SetNull)
+  symbol        String
+  assetClass    AssetClass      @default(FOREX)
+  direction     TradeDirection
+  status        TradeStatus
+  openedAt      DateTime
+  closedAt      DateTime?
+  entry         Float
+  exit          Float?
+  stopLoss      Float?
+  takeProfit    Float?
+  size          Float
+  pnl           Float            @default(0)
+  rMultiple     Float            @default(0)
+  riskPct       Float?
+  fees          Float            @default(0)
+  strategy      String?
+  setup         String?
+  session       TradeSession?
+  tags          String[]         @default([])
+  emotion       String?
+  rating        Int?             @db.SmallInt
+  note          String?
+  chartUrl      String?
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  @@index([userId, closedAt])
+  @@index([userId, status])
+  @@index([accountId])
+}
+
+/* ============ Social / Community ============ */
+
+model Post {
+  id        String   @id @default(cuid())
+  authorId  String
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  text      String
+  type      String   @default("TEXT") // TEXT | TRADE | ACHIEVEMENT | MILESTONE
+  tradeId   String?
+  tag       String?
+  createdAt DateTime @default(now())
+
+  comments  Comment[]
+  likes     Like[]
+
+  @@index([authorId])
+  @@index([createdAt])
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  postId    String
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  authorId  String
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  text      String
+  createdAt DateTime @default(now())
+
+  @@index([postId])
+}
+
+model Like {
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  postId    String
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([userId, postId])
+  @@index([postId])
+}
+
+model Follow {
+  followerId  String
+  follower    User     @relation("UserFollowing", fields: [followerId], references: [id], onDelete: Cascade)
+  followingId String
+  following   User     @relation("UserFollowers", fields: [followingId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+
+  @@id([followerId, followingId])
+  @@index([followingId])
+}
+
+model Community {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  description String?
+  country     String?
+  flag        String?
+  verified    Boolean  @default(false)
+  visibility  Visibility @default(PUBLIC)
+  ownerId     String
+  owner       User     @relation("CommunityOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+
+  members     CommunityMember[]
+
+  @@index([ownerId])
+}
+
+enum CommunityRole {
+  OWNER
+  ADMIN
+  MODERATOR
+  MEMBER
+}
+
+model CommunityMember {
+  communityId String
+  community   Community @relation(fields: [communityId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role        CommunityRole @default(MEMBER)
+  joinedAt    DateTime  @default(now())
+
+  @@id([communityId, userId])
+  @@index([userId])
+}
+
+/* ============ Messaging ============ */
+
+model Conversation {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  users     ConversationUser[]
+  messages  Message[]
+}
+
+model ConversationUser {
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  joinedAt       DateTime     @default(now())
+  lastReadAt     DateTime?
+
+  @@id([conversationId, userId])
+  @@index([userId])
+}
+
+model Message {
+  id             String   @id @default(cuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  senderId       String
+  sender         User     @relation("MessageSender", fields: [senderId], references: [id], onDelete: Cascade)
+  text           String
+  createdAt      DateTime @default(now())
+
+  @@index([conversationId, createdAt])
+}
+
+/* ============ Achievements ============ */
+
+model Achievement {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  name        String
+  description String
+  icon        String
+  rarity      String   @default("common")
+  users       UserAchievement[]
+}
+
+model UserAchievement {
+  userId        String
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  achievementId String
+  achievement   Achievement @relation(fields: [achievementId], references: [id], onDelete: Cascade)
+  unlockedAt    DateTime    @default(now())
+  progress      Int         @default(100)
+
+  @@id([userId, achievementId])
+  @@index([userId])
+}
+
+/* ============ Billing (Stripe-ready) ============ */
+
+model Plan {
+  id            String   @id @default(cuid())
+  tier          PlanTier @unique
+  name          String
+  description   String
+  priceMonthly  Int      // in cents
+  priceYearly   Int
+  stripePriceMonthly String?
+  stripePriceYearly  String?
+  features      String[] @default([])
+  maxAccounts   Int      @default(1)
+  active        Boolean  @default(true)
+
+  subscriptions Subscription[]
+  invoices      Invoice[]
+}
+
+model Subscription {
+  id                   String   @id @default(cuid())
+  userId               String   @unique
+  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  planId               String
+  plan                 Plan     @relation(fields: [planId], references: [id])
+  status               SubscriptionStatus
+  stripeSubscriptionId String?  @unique
+  stripePriceId        String?
+  currentPeriodStart   DateTime?
+  currentPeriodEnd     DateTime?
+  cancelAtPeriodEnd    Boolean  @default(false)
+  trialEnd             DateTime?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  @@index([status])
+}
+
+/* ============ USDT on-chain payments ============ */
+
+enum CryptoNetwork {
+  TRC20   // TRON — USDT standard, lowest fees
+  ERC20   // Ethereum
+  BEP20   // BNB Smart Chain
+}
+
+enum InvoiceStatus {
+  PENDING          // awaiting first tx
+  PARTIAL          // underpaid, waiting for more
+  CONFIRMING       // tx seen, awaiting confirmations
+  PAID             // fully paid + confirmed
+  OVERPAID         // paid more than expected (flagged for review)
+  EXPIRED          // not paid before deadline
+  CANCELED         // user canceled
+  REFUNDED         // manually refunded
+}
+
+enum TransactionMatchStatus {
+  MATCHED          // linked to a known invoice
+  UNMATCHED        // received but no matching invoice (unknown / unexpected)
+  WRONG_NETWORK    // tx seen on unsupported network
+  DUPLICATE        // same txHash reprocessed
+  EXCESS           // tx overpays an invoice
+}
+
+enum ExceptionKind {
+  UNDERPAID
+  OVERPAID
+  WRONG_NETWORK
+  UNMATCHED
+  DUPLICATE
+  UNCONFIRMED_TIMEOUT
+  REFUND_REQUIRED
+}
+
+enum ExceptionStatus {
+  OPEN
+  INVESTIGATING
+  RESOLVED
+  CLOSED
+}
+
+model ReceivingWallet {
+  id        String        @id @default(cuid())
+  network   CryptoNetwork @unique
+  address   String
+  label     String?
+  active    Boolean       @default(true)
+  createdAt DateTime      @default(now())
+
+  invoices     Invoice[]
+  transactions PaymentTransaction[]
+}
+
+/**
+ * An invoice is created with a *unique* expected amount
+ * (e.g. $29.00 base + $0.0147 unique cents from a counter)
+ * so we can deterministically match any incoming tx to this invoice
+ * without needing on-chain memos.
+ */
+model Invoice {
+  id              String        @id @default(cuid())
+  userId          String
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  planId          String?
+  plan            Plan?         @relation(fields: [planId], references: [id])
+  cycle           String        @default("monthly")      // monthly | yearly
+  baseAmount      Decimal       @db.Decimal(20, 8)       // the "sticker" USDT price
+  expectedAmount  Decimal       @db.Decimal(20, 8)       // unique USDT amount to pay (base + unique cents)
+  receivedAmount  Decimal       @db.Decimal(20, 8)       @default(0)
+  currency        String        @default("USDT")
+  network         CryptoNetwork
+  walletId        String
+  wallet          ReceivingWallet @relation(fields: [walletId], references: [id])
+  walletAddress   String                                   // snapshot at creation
+  status          InvoiceStatus @default(PENDING)
+  confirmations   Int           @default(0)
+  requiredConfs   Int           @default(1)
+  expiresAt       DateTime
+  paidAt          DateTime?
+  activatedAt     DateTime?                                // when subscription was actually turned on
+  subscriptionId  String?                                  // link once activated
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  transactions    PaymentTransaction[]
+  exceptions      PaymentException[]
+  payments        Payment[]
+
+  @@unique([expectedAmount, network, status])             // unique active amount per network
+  @@index([userId, status])
+  @@index([status, expiresAt])
+}
+
+/** Every on-chain transaction detected by the monitor. Nothing is discarded. */
+model PaymentTransaction {
+  id             String                 @id @default(cuid())
+  txHash         String
+  network        CryptoNetwork
+  walletId       String?
+  wallet         ReceivingWallet?       @relation(fields: [walletId], references: [id])
+  toAddress      String
+  fromAddress    String?
+  amount         Decimal                @db.Decimal(20, 8)
+  tokenSymbol    String                 @default("USDT")
+  blockNumber    BigInt?
+  confirmations  Int                    @default(0)
+  seenAt         DateTime               @default(now())
+  confirmedAt    DateTime?
+  matchStatus    TransactionMatchStatus @default(UNMATCHED)
+  invoiceId      String?
+  invoice        Invoice?               @relation(fields: [invoiceId], references: [id])
+  raw            Json?                                     // raw provider payload for audit
+  createdAt      DateTime               @default(now())
+
+  @@unique([txHash, network])                              // dedupe across re-polls
+  @@index([toAddress, network])
+  @@index([matchStatus])
+}
+
+/** Any payment anomaly surfaced to admins. */
+model PaymentException {
+  id          String          @id @default(cuid())
+  kind        ExceptionKind
+  status      ExceptionStatus @default(OPEN)
+  invoiceId   String?
+  invoice     Invoice?        @relation(fields: [invoiceId], references: [id])
+  txId        String?
+  severity    String          @default("medium")           // low | medium | high
+  message     String
+  context     Json?
+  resolvedBy  String?
+  resolvedAt  DateTime?
+  createdAt   DateTime        @default(now())
+
+  @@index([status, kind])
+}
+
+model Payment {
+  id              String   @id @default(cuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  invoiceId       String?
+  invoice         Invoice? @relation(fields: [invoiceId], references: [id])
+  amount          Decimal  @db.Decimal(20, 8)
+  currency        String   @default("USDT")
+  status          String   // succeeded | failed | pending | refunded
+  txHash          String?
+  network         CryptoNetwork?
+  description     String?
+  createdAt       DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
+
+/* ============ Admin ============ */
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String?
+  actor     User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  action    String
+  target    String?
+  meta      Json?
+  ip        String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([actorId])
+}

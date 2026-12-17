@@ -1,0 +1,117 @@
+"use server";
+
+import { z } from "zod";
+import { redirect } from "next/navigation";
+import { prisma } from "@/lib/db";
+import { createSession, destroySession, hashPassword, verifyPassword, requireUser } from "@/lib/auth";
+
+export type FormState = { ok: boolean; error?: string } | null;
+
+const RegisterSchema = z.object({
+  email: z.string().email("Please enter a valid email."),
+  password: z.string().min(8, "Password must be at least 8 characters."),
+  name: z.string().min(2, "Name is required.").max(80),
+});
+
+function handleFromEmail(email: string) {
+  return email.split("@")[0].replace(/[^a-z0-9]/gi, "_").toLowerCase().slice(0, 24) + "_" + Math.random().toString(36).slice(2, 6);
+}
+
+/** REGISTER — real user creation, password hashed with bcrypt, auto-signin. */
+export async function register(_prev: FormState, formData: FormData): Promise<FormState> {
+  const parsed = RegisterSchema.safeParse({
+    email: formData.get("email"),
+    password: formData.get("password"),
+    name: formData.get("name"),
+  });
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
+
+  const { email, password, name } = parsed.data;
+  const existing = await prisma.user.findUnique({ where: { email: email.toLowerCase() } });
+  if (existing) return { ok: false, error: "An account with this email already exists." };
+
+  const user = await prisma.user.create({
+    data: {
+      email: email.toLowerCase(),
+      name,
+      handle: handleFromEmail(email),
+      passwordHash: await hashPassword(password),
+    },
+  });
+  await createSession(user.id);
+  redirect("/onboarding");
+}
+
+const LoginSchema = z.object({
+  email: z.string().email(),
+  password: z.string().min(1, "Password is required."),
+});
+
+/** LOGIN — verifies bcrypt hash, rotates session. */
+export async function login(_prev: FormState, formData: FormData): Promise<FormState> {
+  const parsed = LoginSchema.safeParse({
+    email: formData.get("email"),
+    password: formData.get("password"),
+  });
+  if (!parsed.success) return { ok: false, error: "Please enter a valid email and password." };
+
+  const { email, password } = parsed.data;
+  const user = await prisma.user.findUnique({ where: { email: email.toLowerCase() } });
+  if (!user || !user.passwordHash) return { ok: false, error: "Invalid email or password." };
+
+  const ok = await verifyPassword(password, user.passwordHash);
+  if (!ok) return { ok: false, error: "Invalid email or password." };
+
+  await prisma.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
+  await createSession(user.id);
+  redirect(user.onboardingComplete ? "/dashboard" : "/onboarding");
+}
+
+export async function logout() {
+  await destroySession();
+  redirect("/login");
+}
+
+/* ------------- Password reset scaffolding (needs email provider) ------------- */
+
+export async function requestPasswordReset(_prev: FormState, formData: FormData): Promise<FormState> {
+  const email = String(formData.get("email") ?? "").toLowerCase();
+  if (!email) return { ok: false, error: "Please enter your email." };
+  const user = await prisma.user.findUnique({ where: { email } });
+  // Always return ok to avoid leaking existence.
+  if (user) {
+    const token = (await import("node:crypto")).randomBytes(32).toString("hex");
+    await prisma.verificationToken.create({
+      data: {
+        userId: user.id,
+        email,
+        token,
+        type: "PASSWORD_RESET",
+        expiresAt: new Date(Date.now() + 30 * 60 * 1000),
+      },
+    });
+    // TODO: send email with reset link `/reset-password?token=${token}` when Resend/SMTP is configured.
+  }
+  return { ok: true };
+}
+
+/* ------------- Onboarding ------------- */
+
+const OnboardingSchema = z.object({
+  country: z.string().optional(),
+  experience: z.string().optional(),
+  title: z.string().optional(),
+  bio: z.string().max(400).optional(),
+  visibility: z.enum(["PUBLIC", "PRIVATE"]).optional(),
+});
+
+export async function completeOnboarding(formData: FormData) {
+  const user = await requireUser();
+  const parsed = OnboardingSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) throw new Error("Invalid onboarding data");
+  await prisma.user.update({
+    where: { id: user.id },
+    data: { ...parsed.data, onboardingComplete: true },
+  });
+  redirect("/dashboard");
+}
