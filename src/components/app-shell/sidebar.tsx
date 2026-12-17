@@ -10,6 +10,7 @@ import { navSections, bottomNav } from "@/lib/nav";
 import { currentUser } from "@/lib/mock-data";
 import { Avatar } from "@/components/ui";
 import { SPRING } from "@/components/motion";
+import { logout } from "@/app/actions/auth";
 import { cn } from "@/lib/utils";
 
 export function Sidebar() {
@@ -126,9 +127,11 @@ export function Sidebar() {
                 <div className="truncate text-[12.5px] font-semibold text-text">{currentUser.name}</div>
                 <div className="truncate text-[11px] text-muted">@{currentUser.handle}</div>
               </div>
-              <Link href="/login" className="text-faint transition hover:text-[var(--negative)]" title="Sign out">
-                <LogOut size={15.5} />
-              </Link>
+              <form action={logout}>
+                <button type="submit" className="text-faint transition hover:text-[var(--negative)]" title="Sign out">
+                  <LogOut size={15.5} />
+                </button>
+              </form>
             </>
           )}
         </div>

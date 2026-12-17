@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useState, useActionState } from "react";
 import Link from "next/link";
-import { Eye, EyeOff, Loader2 } from "lucide-react";
+import { Eye, EyeOff, Loader2, AlertCircle } from "lucide-react";
 import { Button, Input, Label } from "@/components/ui";
+import { login, register, requestPasswordReset, type FormState } from "@/app/actions/auth";
 
 function SocialRow() {
   return (
@@ -15,7 +15,10 @@ function SocialRow() {
       ].map((s) => (
         <button
           key={s.n}
-          className="flex h-10 items-center justify-center gap-2 rounded-[var(--radius-md)] border border-border bg-panel-2 text-[13.5px] font-medium text-text transition-colors hover:bg-panel-3"
+          type="button"
+          disabled
+          title="Social login — coming soon"
+          className="flex h-10 items-center justify-center gap-2 rounded-[var(--radius-md)] border border-border bg-panel-2 text-[13.5px] font-medium text-text opacity-60 transition-colors"
         >
           <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" className="text-text-2">
             <path d={s.d} />
@@ -27,145 +30,119 @@ function SocialRow() {
   );
 }
 
-export function LoginForm() {
-  const router = useRouter();
-  const [loading, setLoading] = useState(false);
-  const [show, setShow] = useState(false);
+function ErrorRow({ message }: { message?: string }) {
+  if (!message) return null;
+  return (
+    <div className="flex items-start gap-2 rounded-[var(--radius-md)] border border-[var(--negative)]/40 bg-[var(--negative-soft)] px-3 py-2 text-[13px] text-[var(--negative)]">
+      <AlertCircle size={14} className="mt-0.5 shrink-0" />
+      {message}
+    </div>
+  );
+}
 
-  function submit(e: React.FormEvent) {
-    e.preventDefault();
-    setLoading(true);
-    setTimeout(() => router.push("/dashboard"), 850);
-  }
+function SubmitButton({ pending, label }: { pending: boolean; label: string }) {
+  return (
+    <Button type="submit" variant="primary" size="lg" className="w-full" disabled={pending}>
+      {pending ? <Loader2 size={17} className="animate-spin" /> : label}
+    </Button>
+  );
+}
+
+export function LoginForm() {
+  const [state, action, pending] = useActionState<FormState, FormData>(login, null);
+  const [show, setShow] = useState(false);
 
   return (
     <div>
       <h2 className="text-[26px] font-bold tracking-tight text-text">Welcome back</h2>
       <p className="mt-1.5 text-[14px] text-muted">Sign in to your Adex ONE workspace.</p>
 
-      <div className="mt-7">
-        <SocialRow />
-      </div>
+      <div className="mt-7"><SocialRow /></div>
       <div className="my-6 flex items-center gap-3 text-[12px] text-faint">
-        <div className="h-px flex-1 bg-border" />
-        or continue with email
-        <div className="h-px flex-1 bg-border" />
+        <div className="h-px flex-1 bg-border" />or continue with email<div className="h-px flex-1 bg-border" />
       </div>
 
-      <form onSubmit={submit} className="space-y-4">
+      <form action={action} className="space-y-4">
+        <ErrorRow message={state?.error} />
         <div>
           <Label htmlFor="email">Email</Label>
-          <Input id="email" type="email" required defaultValue="ethan@adex.one" placeholder="you@email.com" />
+          <Input id="email" name="email" type="email" required placeholder="you@email.com" />
         </div>
         <div>
           <div className="mb-1.5 flex items-center justify-between">
             <Label htmlFor="password" className="mb-0">Password</Label>
-            <Link href="/forgot-password" className="text-[12.5px] font-medium text-accent hover:underline">
-              Forgot?
-            </Link>
+            <Link href="/forgot-password" className="text-[12.5px] font-medium text-accent hover:underline">Forgot?</Link>
           </div>
           <div className="relative">
-            <Input id="password" type={show ? "text" : "password"} required defaultValue="password" className="pr-10" />
-            <button
-              type="button"
-              onClick={() => setShow((s) => !s)}
-              className="absolute top-1/2 right-3 -translate-y-1/2 text-faint hover:text-text"
-            >
+            <Input id="password" name="password" type={show ? "text" : "password"} required className="pr-10" />
+            <button type="button" onClick={() => setShow((s) => !s)} className="absolute top-1/2 right-3 -translate-y-1/2 text-faint hover:text-text">
               {show ? <EyeOff size={16} /> : <Eye size={16} />}
             </button>
           </div>
         </div>
-        <Button type="submit" variant="primary" size="lg" className="w-full" disabled={loading}>
-          {loading ? <Loader2 size={17} className="animate-spin" /> : "Sign in"}
-        </Button>
+        <SubmitButton pending={pending} label="Sign in" />
       </form>
 
       <p className="mt-6 text-center text-[13.5px] text-muted">
         New to Adex ONE?{" "}
-        <Link href="/register" className="font-semibold text-accent hover:underline">
-          Create an account
-        </Link>
+        <Link href="/register" className="font-semibold text-accent hover:underline">Create an account</Link>
       </p>
     </div>
   );
 }
 
 export function RegisterForm() {
-  const router = useRouter();
-  const [loading, setLoading] = useState(false);
-
-  function submit(e: React.FormEvent) {
-    e.preventDefault();
-    setLoading(true);
-    setTimeout(() => router.push("/onboarding"), 850);
-  }
+  const [state, action, pending] = useActionState<FormState, FormData>(register, null);
+  const [show, setShow] = useState(false);
 
   return (
     <div>
       <h2 className="text-[26px] font-bold tracking-tight text-text">Create your account</h2>
       <p className="mt-1.5 text-[14px] text-muted">Start journaling with an edge in under a minute.</p>
 
-      <div className="mt-7">
-        <SocialRow />
-      </div>
+      <div className="mt-7"><SocialRow /></div>
       <div className="my-6 flex items-center gap-3 text-[12px] text-faint">
-        <div className="h-px flex-1 bg-border" />
-        or sign up with email
-        <div className="h-px flex-1 bg-border" />
+        <div className="h-px flex-1 bg-border" />or sign up with email<div className="h-px flex-1 bg-border" />
       </div>
 
-      <form onSubmit={submit} className="space-y-4">
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <Label htmlFor="fn">First name</Label>
-            <Input id="fn" required defaultValue="Ethan" />
-          </div>
-          <div>
-            <Label htmlFor="ln">Last name</Label>
-            <Input id="ln" required defaultValue="Reynolds" />
-          </div>
+      <form action={action} className="space-y-4">
+        <ErrorRow message={state?.error} />
+        <div>
+          <Label htmlFor="rname">Your name</Label>
+          <Input id="rname" name="name" required placeholder="Your name" />
         </div>
         <div>
           <Label htmlFor="remail">Email</Label>
-          <Input id="remail" type="email" required placeholder="you@email.com" />
+          <Input id="remail" name="email" type="email" required placeholder="you@email.com" />
         </div>
         <div>
           <Label htmlFor="rpass">Password</Label>
-          <Input id="rpass" type="password" required placeholder="At least 8 characters" />
+          <div className="relative">
+            <Input id="rpass" name="password" type={show ? "text" : "password"} required placeholder="At least 8 characters" className="pr-10" />
+            <button type="button" onClick={() => setShow((s) => !s)} className="absolute top-1/2 right-3 -translate-y-1/2 text-faint hover:text-text">
+              {show ? <EyeOff size={16} /> : <Eye size={16} />}
+            </button>
+          </div>
         </div>
         <label className="flex items-start gap-2.5 text-[12.5px] text-muted">
           <input type="checkbox" required className="mt-0.5 accent-[var(--accent)]" defaultChecked />
           <span>I agree to the Terms of Service and Privacy Policy.</span>
         </label>
-        <Button type="submit" variant="primary" size="lg" className="w-full" disabled={loading}>
-          {loading ? <Loader2 size={17} className="animate-spin" /> : "Create account"}
-        </Button>
+        <SubmitButton pending={pending} label="Create account" />
       </form>
 
       <p className="mt-6 text-center text-[13.5px] text-muted">
         Already have an account?{" "}
-        <Link href="/login" className="font-semibold text-accent hover:underline">
-          Sign in
-        </Link>
+        <Link href="/login" className="font-semibold text-accent hover:underline">Sign in</Link>
       </p>
     </div>
   );
 }
 
 export function ForgotForm() {
-  const [sent, setSent] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [state, action, pending] = useActionState<FormState, FormData>(requestPasswordReset, null);
 
-  function submit(e: React.FormEvent) {
-    e.preventDefault();
-    setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
-      setSent(true);
-    }, 800);
-  }
-
-  if (sent) {
+  if (state?.ok) {
     return (
       <div className="text-center">
         <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-accent-soft">
@@ -175,11 +152,9 @@ export function ForgotForm() {
         </div>
         <h2 className="mt-5 text-[22px] font-bold tracking-tight text-text">Check your inbox</h2>
         <p className="mx-auto mt-2 max-w-xs text-[14px] text-muted">
-          We sent a password reset link to your email. It expires in 30 minutes.
+          If an account exists for that email, we&apos;ve sent a reset link. It expires in 30 minutes.
         </p>
-        <Link href="/login">
-          <Button variant="secondary" size="lg" className="mt-6 w-full">Back to sign in</Button>
-        </Link>
+        <Link href="/login"><Button variant="secondary" size="lg" className="mt-6 w-full">Back to sign in</Button></Link>
       </div>
     );
   }
@@ -188,18 +163,16 @@ export function ForgotForm() {
     <div>
       <h2 className="text-[26px] font-bold tracking-tight text-text">Reset password</h2>
       <p className="mt-1.5 text-[14px] text-muted">Enter your email and we&apos;ll send a reset link.</p>
-      <form onSubmit={submit} className="mt-7 space-y-4">
+      <form action={action} className="mt-7 space-y-4">
+        <ErrorRow message={state?.error} />
         <div>
           <Label htmlFor="femail">Email</Label>
-          <Input id="femail" type="email" required placeholder="you@email.com" />
+          <Input id="femail" name="email" type="email" required placeholder="you@email.com" />
         </div>
-        <Button type="submit" variant="primary" size="lg" className="w-full" disabled={loading}>
-          {loading ? <Loader2 size={17} className="animate-spin" /> : "Send reset link"}
-        </Button>
+        <SubmitButton pending={pending} label="Send reset link" />
       </form>
       <p className="mt-6 text-center text-[13.5px] text-muted">
-        Remember it?{" "}
-        <Link href="/login" className="font-semibold text-accent hover:underline">Sign in</Link>
+        Remember it? <Link href="/login" className="font-semibold text-accent hover:underline">Sign in</Link>
       </p>
     </div>
   );
