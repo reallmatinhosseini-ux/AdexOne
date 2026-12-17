@@ -1,0 +1,446 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ============================================================
+   ADEX ONE — Design Tokens
+   Dark-first fintech system with a refined light mode.
+   ============================================================ */
+
+:root {
+  /* ===== LIGHT — clean, high-contrast white ===== */
+  --bg: #fbfbfc;
+  --bg-2: #f4f4f6;
+  --panel: #ffffff;
+  --panel-2: #fafafa;
+  --panel-3: #f4f4f5;
+  --elevated: #ffffff;
+  --border: #ececee;
+  --border-strong: #dcdce0;
+  --text: #09090b;
+  --text-2: #3f3f46;
+  --muted: #71717a;
+  --faint: #a1a1aa;
+
+  /* monochrome primary (buttons, active emphasis) */
+  --primary: #09090b;
+  --primary-fg: #ffffff;
+  --primary-hover: #26262b;
+
+  /* accent = monochrome brand ink (NO green in chrome) */
+  --accent: #09090b;
+  --accent-2: #26262b;
+  --accent-soft: rgba(9, 9, 11, 0.06);
+  --accent-fg: #ffffff;
+
+  --positive: #0e9f6e;
+  --positive-soft: rgba(14, 159, 110, 0.1);
+  --negative: #e5484d;
+  --negative-soft: rgba(229, 72, 77, 0.1);
+  --warning: #d98500;
+  --warning-soft: rgba(217, 133, 0, 0.1);
+  --info: #3b6fe0;
+  --info-soft: rgba(59, 111, 224, 0.1);
+  --violet: #7c5cff;
+  --violet-soft: rgba(124, 92, 255, 0.1);
+
+  --ring: rgba(9, 9, 11, 0.16);
+  --shadow: 0 1px 1px rgba(16, 24, 40, 0.03), 0 2px 6px rgba(16, 24, 40, 0.04);
+  --shadow-lg: 0 8px 30px rgba(16, 24, 40, 0.08), 0 2px 8px rgba(16, 24, 40, 0.04);
+
+  --chart-grid: rgba(9, 9, 11, 0.055);
+  --chart-ink: #18181b;
+  --chart-ink-2: #a1a1aa;
+  --chart-1: #0e9f6e;
+  --chart-2: #e5484d;
+  --chart-3: #3b6fe0;
+  --chart-4: #7c5cff;
+  --chart-5: #d98500;
+
+  --sidebar: #ffffff;
+  --radius: 14px;
+}
+
+.dark {
+  /* ===== DARK — obsidian, cinematic depth ===== */
+  --bg: #060607;
+  --bg-2: #09090b;
+  --panel: #0c0c0e;
+  --panel-2: #121214;
+  --panel-3: #19191c;
+  --elevated: #151518;
+  --border: #1b1b1f;
+  --border-strong: #2a2a30;
+  --text: #fbfbfc;
+  --text-2: #cdcdd4;
+  --muted: #82828c;
+  --faint: #4d4d56;
+
+  --primary: #fafafa;
+  --primary-fg: #09090b;
+  --primary-hover: #e4e4e7;
+
+  --accent: #fafafa;
+  --accent-2: #e4e4e7;
+  --accent-soft: rgba(255, 255, 255, 0.08);
+  --accent-fg: #09090b;
+
+  --positive: #3ecf8e;
+  --positive-soft: rgba(62, 207, 142, 0.12);
+  --negative: #f06b6b;
+  --negative-soft: rgba(240, 107, 107, 0.12);
+  --warning: #e8b339;
+  --warning-soft: rgba(232, 179, 57, 0.12);
+  --info: #5b8def;
+  --info-soft: rgba(91, 141, 239, 0.12);
+  --violet: #9b7cff;
+  --violet-soft: rgba(155, 124, 255, 0.12);
+
+  --ring: rgba(250, 250, 250, 0.2);
+  --shadow: 0 1px 1px rgba(0, 0, 0, 0.3), 0 2px 8px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.45), 0 2px 10px rgba(0, 0, 0, 0.3);
+
+  --chart-grid: rgba(255, 255, 255, 0.05);
+  --chart-ink: #fafafa;
+  --chart-ink-2: #56565e;
+  --chart-1: #3ecf8e;
+  --chart-2: #f06b6b;
+  --chart-3: #5b8def;
+  --chart-4: #9b7cff;
+  --chart-5: #e8b339;
+
+  --sidebar: #0b0b0d;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-2: var(--bg-2);
+  --color-panel: var(--panel);
+  --color-panel-2: var(--panel-2);
+  --color-panel-3: var(--panel-3);
+  --color-elevated: var(--elevated);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-text: var(--text);
+  --color-text-2: var(--text-2);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-primary: var(--primary);
+  --color-primary-fg: var(--primary-fg);
+  --color-accent: var(--accent);
+  --color-accent-2: var(--accent-2);
+  --color-accent-fg: var(--accent-fg);
+  --color-positive: var(--positive);
+  --color-negative: var(--negative);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
+  --color-violet: var(--violet);
+  --color-sidebar: var(--sidebar);
+
+  --radius-xl: 18px;
+  --radius-lg: 14px;
+  --radius-md: 10px;
+  --radius-sm: 7px;
+
+  --font-sans: var(--font-manrope);
+  --font-display: var(--font-space);
+  --font-mono: var(--font-jb);
+}
+
+* {
+  border-color: var(--border);
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-manrope), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  letter-spacing: -0.014em;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-space), var(--font-manrope), sans-serif;
+  letter-spacing: -0.03em;
+}
+
+.font-display {
+  font-family: var(--font-space), var(--font-manrope), sans-serif;
+}
+
+.display {
+  font-family: var(--font-space), var(--font-manrope), sans-serif;
+  letter-spacing: -0.04em;
+  font-feature-settings: "tnum";
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+::selection {
+  background: color-mix(in srgb, var(--text) 16%, transparent);
+  color: var(--text);
+}
+
+/* Refined interaction polish */
+a, button {
+  -webkit-tap-highlight-color: transparent;
+}
+:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--ring);
+  border-radius: 6px;
+}
+button, a, [role="button"], input, textarea, select {
+  transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease, opacity 0.18s ease;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--muted);
+  background-clip: padding-box;
+}
+
+/* Utilities */
+.glass {
+  background: color-mix(in srgb, var(--panel) 82%, transparent);
+  backdrop-filter: blur(18px) saturate(140%);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+.grid-bg {
+  background-image:
+    linear-gradient(to right, var(--chart-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--chart-grid) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-up {
+  animation: fade-up 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes shimmer {
+  100% { transform: translateX(100%); }
+}
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--panel-3);
+}
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--muted) 14%, transparent), transparent);
+  animation: shimmer 1.6s infinite;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+.live-dot {
+  animation: pulse-dot 1.8s ease-in-out infinite;
+}
+
+/* ============================================================
+   PREMIUM TEXTURE & MOTION
+   ============================================================ */
+
+/* Subtle layered surface highlight (top inner light + depth) */
+.surface {
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--text) 2.4%, transparent), transparent 42%),
+    var(--panel);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text) 5%, transparent);
+}
+.dark .surface {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.035), transparent 40%),
+    var(--panel);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045);
+}
+
+/* Spotlight that follows the cursor (set --mx / --my in px via JS) */
+.spotlight {
+  position: relative;
+  isolation: isolate;
+}
+.spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: radial-gradient(
+    240px circle at var(--mx, 50%) var(--my, 0%),
+    color-mix(in srgb, var(--text) 26%, transparent),
+    transparent 60%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  z-index: 1;
+  pointer-events: none;
+}
+.spotlight:hover::before { opacity: 1; }
+.spotlight::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    300px circle at var(--mx, 50%) var(--my, 0%),
+    color-mix(in srgb, var(--text) 6%, transparent),
+    transparent 55%
+  );
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  z-index: 0;
+  pointer-events: none;
+}
+.spotlight:hover::after { opacity: 1; }
+
+/* Ambient aura blobs */
+.aura {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(120px);
+  opacity: 0.4;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Fine grain overlay */
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.025;
+  z-index: 1;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Animated conic ring (brand loader / accents) */
+@keyframes spin-slow { to { transform: rotate(360deg); } }
+.spin-slow { animation: spin-slow 8s linear infinite; }
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+.animate-float { animation: float 6s ease-in-out infinite; }
+
+/* Gradient sheen sweep for buttons / hero */
+@keyframes sheen {
+  0% { background-position: -140% 0; }
+  100% { background-position: 140% 0; }
+}
+.sheen {
+  background-image: linear-gradient(110deg, transparent 30%, color-mix(in srgb, var(--text) 16%, transparent) 50%, transparent 70%);
+  background-size: 200% 100%;
+  animation: sheen 3.4s ease-in-out infinite;
+}
+
+/* Animated gradient border */
+@keyframes border-rotate { to { --angle: 360deg; } }
+@property --angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+.gradient-border {
+  position: relative;
+}
+.gradient-border::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(from var(--angle), transparent 65%, color-mix(in srgb, var(--text) 55%, transparent), transparent 80%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: border-rotate 5s linear infinite;
+  pointer-events: none;
+}
+
+/* Reveal helper (for non-JS fallback) */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Marquee ticker */
+@keyframes marquee { to { transform: translateX(-50%); } }
+.marquee { animation: marquee 40s linear infinite; }
+
+/* Moving aurora blobs */
+@keyframes aurora-a { 0%,100% { transform: translate(0,0) scale(1); } 33% { transform: translate(60px,-40px) scale(1.2); } 66% { transform: translate(-40px,30px) scale(0.95); } }
+@keyframes aurora-b { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(-70px,40px) scale(1.25); } }
+.aurora-a { animation: aurora-a 18s ease-in-out infinite; }
+.aurora-b { animation: aurora-b 22s ease-in-out infinite; }
+
+/* Shimmering gradient text */
+@keyframes shine-text { to { background-position: 200% center; } }
+.text-shimmer {
+  background: linear-gradient(100deg, var(--text) 10%, var(--muted) 35%, var(--text) 60%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  animation: shine-text 5s linear infinite;
+}
+
+/* Conic glow ring */
+@keyframes conic-spin { to { transform: rotate(360deg); } }
+.conic-ring::before {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  background: conic-gradient(from 0deg, transparent 0%, color-mix(in srgb, var(--text) 18%, transparent) 20%, transparent 40%, color-mix(in srgb, var(--text) 10%, transparent) 60%, transparent 80%);
+  animation: conic-spin 12s linear infinite;
+  z-index: 0;
+}
+
+/* Scroll-reveal base for word stagger */
+.will-blur { will-change: transform, opacity, filter; }
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
