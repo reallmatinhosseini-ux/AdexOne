@@ -112,32 +112,36 @@ export default function Landing() {
 
         <motion.div style={{ y: heroTextY }} className="relative z-10 mx-auto max-w-5xl text-center">
           <Fade>
-            <div className="mx-auto flex w-fit items-center gap-2 rounded-full border border-border bg-panel-2 px-3.5 py-1.5 text-[12px] font-medium text-muted">
+            <div className="mx-auto flex w-fit items-center gap-2 rounded-full border border-border bg-panel-2/60 px-3.5 py-1.5 text-[11.5px] font-normal tracking-wide text-muted backdrop-blur-md">
               <span className="live-dot h-1.5 w-1.5 rounded-full bg-[var(--positive)]" /> The trading intelligence platform
             </div>
           </Fade>
 
-          <h1 className="display mt-7 text-[clamp(56px,13vw,150px)] font-bold uppercase leading-[0.84] tracking-[-0.03em] text-text">
-            <RiseLine delay={0.05}>Your edge.</RiseLine>
-            <RiseLine delay={0.15}><span className="text-shimmer">Measured.</span></RiseLine>
+          <h1 className="display mt-8 text-[clamp(48px,9vw,112px)] text-text">
+            <RiseLine delay={0.05}>Your edge,</RiseLine>
+            <RiseLine delay={0.15}>
+              <span className="serif-italic text-text">measured</span>
+              <span className="text-muted"> & proven.</span>
+            </RiseLine>
           </h1>
 
-          <Fade delay={0.3} className="mx-auto mt-8 max-w-xl text-[17px] leading-relaxed text-muted">
-            Stop guessing. Adex ONE turns your raw trading history into a measurable, verifiable
-            edge — then puts you on the global stage.
+          <Fade delay={0.3} className="mx-auto mt-8 max-w-[520px] text-[16.5px] font-light leading-[1.55] text-muted">
+            Stop guessing. Turn your raw trading history into a measurable,
+            verifiable edge — then put yourself on the global stage.
           </Fade>
 
           <Fade delay={0.42}>
-            <form onSubmit={(e) => { e.preventDefault(); if (email) setJoined(true); }} className="mx-auto mt-9 flex max-w-md flex-col gap-2.5 sm:flex-row">
+            <form onSubmit={(e) => { e.preventDefault(); if (email) setJoined(true); }} className="mx-auto mt-10 flex max-w-md flex-col gap-2.5 sm:flex-row">
               {joined ? (
-                <div className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full border border-border bg-panel-2 text-[14px] font-medium text-text"><Check size={16} className="text-[var(--positive)]" /> You&apos;re in. Welcome.</div>
+                <div className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full border border-border bg-panel-2 text-[13.5px] font-normal text-text"><Check size={16} className="text-[var(--positive)]" /> You&apos;re in. Welcome.</div>
               ) : (
                 <>
-                  <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" required placeholder="you@email.com" className="h-12 flex-1 rounded-full border border-border bg-panel-2 px-5 text-[14.5px] text-text placeholder:text-faint focus:border-border-strong focus:outline-none" />
-                  <button type="submit" className="flex h-12 items-center justify-center gap-1.5 rounded-full bg-[var(--primary)] px-6 text-[14px] font-semibold text-[var(--primary-fg)] transition hover:bg-[var(--primary-hover)]">Claim your edge <ArrowRight size={16} /></button>
+                  <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" required placeholder="you@email.com" className="h-12 flex-1 rounded-full border border-border bg-panel-2/60 px-5 text-[14px] font-normal text-text placeholder:text-faint backdrop-blur-md focus:border-border-strong focus:outline-none" />
+                  <button type="submit" className="flex h-12 items-center justify-center gap-1.5 rounded-full bg-[var(--primary)] px-6 text-[13.5px] font-medium text-[var(--primary-fg)] transition hover:bg-[var(--primary-hover)]">Claim early access <ArrowRight size={15} /></button>
                 </>
               )}
             </form>
+            <div className="mt-5 text-[12px] font-light text-faint">No credit card · 40,000+ traders already in</div>
           </Fade>
         </motion.div>
 
@@ -185,9 +189,9 @@ export default function Landing() {
       <section className="relative mx-auto max-w-6xl px-6 py-28 sm:py-36">
         <Eyebrow n="01">The problem</Eyebrow>
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1.3fr_1fr] lg:items-end">
-          <h2 className="display text-[clamp(38px,7vw,92px)] font-bold uppercase leading-[0.9] tracking-tight text-text">
+          <h2 className="display text-[clamp(36px,5.5vw,72px)] text-text">
             <RiseLine>Stop guessing.</RiseLine>
-            <RiseLine delay={0.1}><span className="text-muted">Start executing.</span></RiseLine>
+            <RiseLine delay={0.1}>Start <span className="serif-italic">executing.</span></RiseLine>
           </h2>
           <Fade delay={0.2} className="max-w-md text-[16px] leading-relaxed text-muted">
             Most traders never review their trades. The ones who win treat every position like
@@ -218,10 +222,9 @@ export default function Landing() {
         <div className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-14 px-6 lg:grid-cols-2">
           <div>
             <Eyebrow n="02">The edge</Eyebrow>
-            <h2 className="display text-[clamp(38px,6vw,80px)] font-bold uppercase leading-[0.9] tracking-tight text-text">
-              <RiseLine>Intelligence</RiseLine>
-              <RiseLine delay={0.1}>that knows</RiseLine>
-              <RiseLine delay={0.2}><span className="text-shimmer">your game.</span></RiseLine>
+            <h2 className="display text-[clamp(34px,5vw,64px)] text-text">
+              <RiseLine>Intelligence that</RiseLine>
+              <RiseLine delay={0.1}>knows <span className="serif-italic">your game.</span></RiseLine>
             </h2>
             <Fade delay={0.2} className="mt-7 max-w-md text-[16px] leading-relaxed text-muted">
               Our AI studies your actual history — not generic advice. It finds your edge, exposes
@@ -242,9 +245,9 @@ export default function Landing() {
       <section id="performance" className="relative mx-auto max-w-6xl px-6 py-28 sm:py-36">
         <div className="text-center">
           <Eyebrow n="03"><span className="mx-auto">Your performance</span></Eyebrow>
-          <h2 className="display text-[clamp(38px,7vw,92px)] font-bold uppercase leading-[0.9] tracking-tight text-text">
+          <h2 className="display text-[clamp(36px,5.5vw,72px)] text-text">
             <RiseLine>Every trade</RiseLine>
-            <RiseLine delay={0.1}>has a <span className="text-shimmer">story.</span></RiseLine>
+            <RiseLine delay={0.1}>has a <span className="serif-italic">story.</span></RiseLine>
           </h2>
           <Fade delay={0.2} className="mx-auto mt-6 max-w-xl text-[16px] leading-relaxed text-muted">
             Equity curves, R-multiples, drawdown, expectancy, session breakdowns — the full
@@ -272,9 +275,9 @@ export default function Landing() {
         <div className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-14 px-6 lg:grid-cols-2">
           <div>
             <Eyebrow n="04">The competition</Eyebrow>
-            <h2 className="display text-[clamp(38px,6vw,82px)] font-bold uppercase leading-[0.9] tracking-tight text-text">
+            <h2 className="display text-[clamp(34px,5vw,64px)] text-text">
               <RiseLine>The next level</RiseLine>
-              <RiseLine delay={0.1}>is <span className="text-shimmer">earned.</span></RiseLine>
+              <RiseLine delay={0.1}>is <span className="serif-italic">earned.</span></RiseLine>
             </h2>
             <Fade delay={0.2} className="mt-7 max-w-md text-[16px] leading-relaxed text-muted">
               Climb from your country leaderboard to #1 Trader Worldwide. Verified, risk-adjusted,
@@ -307,9 +310,9 @@ export default function Landing() {
       {/* ===== THE COMMUNITY ===== */}
       <section className="relative mx-auto max-w-6xl px-6 py-28 text-center sm:py-36">
         <Eyebrow n="05"><span className="mx-auto">The community</span></Eyebrow>
-        <h2 className="display text-[clamp(44px,9vw,120px)] font-bold uppercase leading-[0.86] tracking-tight text-text">
-          <RiseLine><Counter to={40} suffix="K" className="text-shimmer" /> traders.</RiseLine>
-          <RiseLine delay={0.1}>One standard.</RiseLine>
+        <h2 className="display text-[clamp(40px,7vw,96px)] text-text">
+          <RiseLine><Counter to={40} suffix="K" /> traders.</RiseLine>
+          <RiseLine delay={0.1}>One <span className="serif-italic">standard.</span></RiseLine>
         </h2>
         <Fade delay={0.2} className="mx-auto mt-7 max-w-xl text-[16px] leading-relaxed text-muted">
           Join verified, country-based communities. Share insights, follow the best, and prove your
@@ -327,9 +330,9 @@ export default function Landing() {
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_1.1fr] lg:items-center">
           <div>
             <Eyebrow n="06">The future</Eyebrow>
-            <h2 className="display text-[clamp(38px,6vw,82px)] font-bold uppercase leading-[0.9] tracking-tight text-text">
+            <h2 className="display text-[clamp(34px,5vw,64px)] text-text">
               <RiseLine>Outperform</RiseLine>
-              <RiseLine delay={0.1}><span className="text-shimmer">yourself.</span></RiseLine>
+              <RiseLine delay={0.1}><span className="serif-italic">yourself.</span></RiseLine>
             </h2>
             <Fade delay={0.2} className="mt-7 max-w-md text-[16px] leading-relaxed text-muted">
               Unlock achievements, build streaks, and climb prestige tiers as your discipline
@@ -353,7 +356,7 @@ export default function Landing() {
       <section id="pricing" className="relative mx-auto max-w-6xl px-6 py-24">
         <div className="text-center">
           <Eyebrow n="07"><span className="mx-auto">Pricing</span></Eyebrow>
-          <h2 className="display text-[clamp(38px,7vw,88px)] font-bold uppercase leading-[0.9] tracking-tight text-text"><RiseLine>Start free. Forever.</RiseLine></h2>
+          <h2 className="display text-[clamp(36px,5.5vw,72px)] text-text"><RiseLine>Start <span className="serif-italic">free.</span> Forever.</RiseLine></h2>
           <Fade delay={0.15} className="mx-auto mt-5 text-[15.5px] text-muted">No card to start. Upgrade when you&apos;re ready to prove it.</Fade>
         </div>
         <div className="mt-14 grid grid-cols-1 gap-5 lg:grid-cols-3">
@@ -377,9 +380,9 @@ export default function Landing() {
         <div className="aurora-a aura absolute h-[520px] w-[640px] bg-white/[0.07]" style={{ top: "0%", left: "20%" }} />
         <div className="grid-bg pointer-events-none absolute inset-0 opacity-[0.3]" />
         <div className="relative z-10 mx-auto max-w-4xl text-center">
-          <h2 className="display text-[clamp(52px,12vw,150px)] font-bold uppercase leading-[0.84] tracking-tight text-text">
+          <h2 className="display text-[clamp(44px,8vw,112px)] text-text">
             <RiseLine>Built to</RiseLine>
-            <RiseLine delay={0.1}><span className="text-shimmer">dominate.</span></RiseLine>
+            <RiseLine delay={0.1}><span className="serif-italic">dominate.</span></RiseLine>
           </h2>
           <Fade delay={0.25} className="mx-auto mt-8 max-w-lg text-[16.5px] text-muted">The only trading journal built for traders who refuse to stay average. Your edge starts now.</Fade>
           <Fade delay={0.38}>

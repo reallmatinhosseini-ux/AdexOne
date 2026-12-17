@@ -17,14 +17,14 @@ export function Wordmark({
   return (
     <span
       className={cn(
-        "font-display select-none uppercase leading-none",
+        "select-none uppercase leading-none",
         tone === "muted" ? "text-muted" : "text-text",
         className
       )}
-      style={{ fontSize: size, letterSpacing: "0.3em" }}
+      style={{ fontSize: size, letterSpacing: "0.26em" }}
     >
-      <span style={{ fontWeight: 600 }}>ADEX</span>
-      <span style={{ fontWeight: 400, marginLeft: "0.3em" }} className="text-muted">ONE</span>
+      <span style={{ fontWeight: 500 }}>ADEX</span>
+      <span style={{ fontWeight: 300, marginLeft: "0.28em" }} className="text-muted">ONE</span>
     </span>
   );
 }

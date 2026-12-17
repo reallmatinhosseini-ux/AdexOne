@@ -59,10 +59,10 @@ export function Counter({ to, suffix = "", prefix = "", decimals = 0, className 
 /* Section eyebrow label */
 export function Eyebrow({ n, children }: { n: string; children: React.ReactNode }) {
   return (
-    <Fade className="mb-5 flex items-center gap-3">
-      <span className="font-mono text-[12px] font-medium tracking-[0.2em] text-faint">{n}</span>
-      <span className="h-px w-8 bg-border-strong" />
-      <span className="font-mono text-[12px] font-semibold uppercase tracking-[0.22em] text-muted">{children}</span>
+    <Fade className="mb-6 flex items-center gap-3">
+      <span className="font-mono text-[11px] tracking-[0.22em] text-faint">{n}</span>
+      <span className="h-px w-10 bg-border-strong" />
+      <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-muted">{children}</span>
     </Fade>
   );
 }
