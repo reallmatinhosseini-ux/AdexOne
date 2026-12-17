@@ -8,6 +8,7 @@ import { ArrowUpRight, Check, Minus, Plus } from "lucide-react";
 import { Wordmark } from "@/components/brand";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { ProductShot } from "@/components/product-shot";
+import { Avatar } from "@/components/ui";
 import { plans } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
 
@@ -72,55 +73,84 @@ export default function Landing() {
         </div>
       </header>
 
-      {/* ===== HERO ===== */}
-      <section className="relative mx-auto max-w-6xl px-6 pt-28 pb-24 sm:pt-40 sm:pb-32">
-        <Reveal>
-          <div className="mx-auto flex w-fit items-center gap-2 rounded-full border border-border bg-panel-2/40 px-3 py-1 text-[11.5px] font-normal text-muted backdrop-blur-sm">
-            <span className="h-1.5 w-1.5 rounded-full bg-[var(--positive)]" />
-            Early access · Q1 2027
+      {/* ===== HERO — Linear-style ===== */}
+      <section className="relative overflow-hidden">
+        {/* Drifting gradient mesh — Linear signature */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div className="absolute inset-0 opacity-70">
+            <div className="mesh-1 absolute left-1/2 top-[-20%] h-[900px] w-[900px] -translate-x-1/2 rounded-full" style={{ background: "radial-gradient(closest-side, rgba(255,255,255,0.09), transparent 70%)", filter: "blur(40px)" }} />
+            <div className="mesh-2 absolute left-[20%] top-[10%] h-[560px] w-[560px] rounded-full" style={{ background: "radial-gradient(closest-side, rgba(255,255,255,0.05), transparent 70%)", filter: "blur(60px)" }} />
+            <div className="mesh-3 absolute right-[15%] top-[20%] h-[500px] w-[500px] rounded-full" style={{ background: "radial-gradient(closest-side, rgba(255,255,255,0.04), transparent 70%)", filter: "blur(70px)" }} />
           </div>
-        </Reveal>
+          {/* Soft grid overlay */}
+          <div className="absolute inset-0 opacity-[0.25]" style={{ backgroundImage: "linear-gradient(to right, rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.05) 1px, transparent 1px)", backgroundSize: "60px 60px", maskImage: "radial-gradient(70% 55% at 50% 0%, #000, transparent 85%)" }} />
+          {/* Subtle noise */}
+          <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")" }} />
+        </div>
 
-        <h1 className="display mx-auto mt-10 max-w-[18ch] text-center text-[clamp(44px,7vw,92px)] font-medium text-text" style={{ lineHeight: 0.98, letterSpacing: "-0.04em" }}>
-          <LineRise delay={0.1}>Your edge,</LineRise>
-          <LineRise delay={0.22}>
-            <span className="serif-italic font-normal text-text">measured</span>
-            <span className="text-muted"> &amp; proven.</span>
-          </LineRise>
-        </h1>
+        <div className="relative mx-auto max-w-6xl px-6 pt-24 pb-10 sm:pt-32">
+          {/* Social proof chip */}
+          <Reveal>
+            <div className="mx-auto flex w-fit items-center gap-2.5 rounded-full border border-border bg-panel-2/40 py-1 pl-1 pr-3.5 text-[11.5px] font-normal text-muted backdrop-blur-md">
+              <span className="flex -space-x-2">
+                {["Kenji", "Sofia", "Mei", "Daniel"].map((n) => (
+                  <span key={n} className="rounded-full ring-2 ring-bg"><Avatar name={n} size={20} /></span>
+                ))}
+              </span>
+              <span>Trusted by <span className="font-medium text-text">40,000+</span> traders worldwide</span>
+            </div>
+          </Reveal>
 
-        <Reveal delay={0.4}>
-          <p className="mx-auto mt-8 max-w-[44ch] text-center text-[16px] font-light leading-[1.6] text-muted">
-            Turn raw trading history into a verifiable performance record.
-            Journal, analyze, prove — then compete on the global stage.
-          </p>
-        </Reveal>
+          {/* Headline */}
+          <h1 className="display mx-auto mt-10 max-w-[18ch] text-center text-[clamp(48px,7.5vw,104px)] font-medium text-text" style={{ lineHeight: 0.96, letterSpacing: "-0.04em" }}>
+            <LineRise delay={0.1}>Your edge,</LineRise>
+            <LineRise delay={0.22}>
+              <span className="serif-italic font-normal text-text">measured</span>
+              <span className="text-muted"> &amp; proven.</span>
+            </LineRise>
+          </h1>
 
-        <Reveal delay={0.5}>
-          <div className="mx-auto mt-10 flex max-w-[380px] flex-col items-center gap-3">
-            {joined ? (
-              <div className="flex h-11 w-full items-center justify-center gap-2 rounded-full border border-border bg-panel-2 text-[13px] font-normal text-text">
-                <Check size={15} className="text-[var(--positive)]" /> You&apos;re in. Welcome.
+          <Reveal delay={0.4}>
+            <p className="mx-auto mt-7 max-w-[46ch] text-center text-[16.5px] font-light leading-[1.6] text-muted">
+              The trading journal that turns raw history into a verifiable performance
+              record. Journal, analyze, prove — then compete on the global stage.
+            </p>
+          </Reveal>
+
+          <Reveal delay={0.5}>
+            <div className="mx-auto mt-10 flex max-w-[400px] flex-col items-center gap-3">
+              {joined ? (
+                <div className="flex h-12 w-full items-center justify-center gap-2 rounded-full border border-border bg-panel-2 text-[13.5px] font-normal text-text">
+                  <Check size={15} className="text-[var(--positive)]" /> You&apos;re in. Welcome.
+                </div>
+              ) : (
+                <form onSubmit={(e) => { e.preventDefault(); if (email) setJoined(true); }} className="relative w-full">
+                  <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" required placeholder="you@email.com"
+                    className="h-12 w-full rounded-full border border-border bg-panel-2/60 pl-5 pr-[138px] text-[14px] font-normal text-text placeholder:text-faint backdrop-blur-md focus:border-border-strong focus:outline-none" />
+                  <button type="submit" className="absolute right-[5px] top-1/2 flex h-[38px] -translate-y-1/2 items-center gap-1.5 rounded-full bg-[var(--primary)] px-4 text-[13px] font-medium text-[var(--primary-fg)] transition hover:bg-[var(--primary-hover)]">
+                    Get early access
+                  </button>
+                </form>
+              )}
+              <div className="text-[11.5px] font-light text-faint">No credit card · Free forever plan available</div>
+            </div>
+          </Reveal>
+        </div>
+
+        {/* Product shot — tilted, dramatic shadow, rich bezel */}
+        <div className="relative mx-auto max-w-5xl px-6 pb-32">
+          <Reveal delay={0.2}>
+            <div className="product-tilt relative">
+              {/* dramatic drop shadow */}
+              <div className="pointer-events-none absolute -inset-x-10 -bottom-8 top-10 rounded-[24px]" style={{ background: "radial-gradient(60% 60% at 50% 50%, rgba(0,0,0,0.6), transparent 70%)", filter: "blur(40px)" }} />
+              {/* bezel + inner frame */}
+              <div className="relative rounded-[18px] border border-border-strong bg-gradient-to-b from-panel to-panel-2 p-2 shadow-[0_40px_120px_-20px_rgba(0,0,0,0.7),0_0_0_1px_rgba(255,255,255,0.04)_inset]">
+                <div className="overflow-hidden rounded-[12px] ring-1 ring-white/[0.04]">
+                  <ProductShot />
+                </div>
               </div>
-            ) : (
-              <form onSubmit={(e) => { e.preventDefault(); if (email) setJoined(true); }} className="relative w-full">
-                <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" required placeholder="you@email.com"
-                  className="h-12 w-full rounded-full border border-border bg-panel-2/60 pl-5 pr-[130px] text-[14px] font-normal text-text placeholder:text-faint backdrop-blur-sm focus:border-border-strong focus:outline-none" />
-                <button type="submit" className="absolute right-[5px] top-1/2 flex h-[38px] -translate-y-1/2 items-center gap-1.5 rounded-full bg-[var(--primary)] px-4 text-[13px] font-medium text-[var(--primary-fg)] transition hover:bg-[var(--primary-hover)]">
-                  Get access
-                </button>
-              </form>
-            )}
-            <div className="text-[11.5px] font-light text-faint">No credit card · Free forever plan available</div>
-          </div>
-        </Reveal>
-
-        {/* Product shot — clean frame, subtle ambient */}
-        <div className="relative mx-auto mt-24 max-w-5xl">
-          <div className="pointer-events-none absolute -inset-x-16 -top-20 bottom-0" style={{ background: "radial-gradient(45% 55% at 50% 10%, color-mix(in srgb, var(--text) 5%, transparent), transparent 72%)" }} />
-          <Reveal delay={0.1}>
-            <div className="relative rounded-[16px] border border-border bg-panel p-1.5 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.5)]">
-              <ProductShot />
+              {/* subtle reflection below */}
+              <div className="pointer-events-none absolute inset-x-8 -bottom-10 h-16" style={{ background: "linear-gradient(to bottom, rgba(255,255,255,0.03), transparent 80%)", borderRadius: "50%", filter: "blur(16px)" }} />
             </div>
           </Reveal>
         </div>
