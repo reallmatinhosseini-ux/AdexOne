@@ -4,10 +4,7 @@ import {
   ChartNoAxesCombined,
   Sparkles,
   Wallet,
-  Users,
-  Trophy,
-  Newspaper,
-  Mail,
+  UserRound,
   Settings,
   type LucideIcon,
 } from "lucide-react";
@@ -34,17 +31,14 @@ export const navSections: NavSection[] = [
     items: [
       { label: "Journal", href: "/journal", icon: NotebookPen },
       { label: "Analytics", href: "/analytics", icon: ChartNoAxesCombined },
-      { label: "AI Intelligence", href: "/ai", icon: Sparkles, badge: "4" },
+      { label: "AI Intelligence", href: "/ai", icon: Sparkles },
       { label: "Accounts", href: "/accounts", icon: Wallet },
     ],
   },
   {
-    title: "Social",
+    title: "Account",
     items: [
-      { label: "Feed", href: "/feed", icon: Newspaper },
-      { label: "Communities", href: "/community", icon: Users },
-      { label: "Leaderboards", href: "/leaderboards", icon: Trophy },
-      { label: "Inbox", href: "/inbox", icon: Mail, badge: "3" },
+      { label: "My Profile", href: "/profile", icon: UserRound },
     ],
   },
 ];
