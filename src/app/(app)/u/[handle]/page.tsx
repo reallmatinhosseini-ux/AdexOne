@@ -1,191 +1,219 @@
-"use client";
-
-import { useState } from "react";
-import { useParams } from "next/navigation";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import {
-  MapPin, Calendar, Link2, Award, Users, MessageCircle, UserPlus, Check, Settings2,
-  TrendingUp, TrendingDown, Lock, Crown, Flame, Shield, Target, Trophy, Gem, Flag,
+  MapPin, Calendar, Award, Users, Lock, TrendingUp, TrendingDown, Target,
 } from "lucide-react";
 import { Card, CardHeader, Button, Badge, Avatar } from "@/components/ui";
-import { Verified } from "@/components/shared";
 import { EquityChart } from "@/components/charts";
-import { Reveal, Stagger, StaggerItem, motion, AnimatePresence } from "@/components/motion";
-import { getPerson, feedPosts, peopleList } from "@/lib/social";
-import { equity, achievements, breakdownBy, trades } from "@/lib/mock-data";
-import { formatCurrency, formatR, formatPercent, cn } from "@/lib/utils";
+import { requireUser } from "@/lib/auth";
+import { getPublicProfile } from "@/lib/user-data";
+import { formatCurrency, formatPercent, formatR, cn } from "@/lib/utils";
+import { FollowButton } from "./follow-button";
 
-const tierColor: Record<string, string> = { Legend: "var(--warning)", Master: "var(--violet)", Expert: "var(--info)", Pro: "var(--muted)" };
-const rarityColor: Record<string, string> = { legendary: "var(--warning)", epic: "var(--violet)", rare: "var(--info)", common: "var(--muted)" };
-const achIcons: Record<string, React.ComponentType<{ size?: number; style?: React.CSSProperties }>> = { flag: Flag, flame: Flame, shield: Shield, target: Target, trophy: Trophy, gem: Gem, crown: Crown, users: Users };
+export async function generateMetadata({ params }: { params: Promise<{ handle: string }> }) {
+  const { handle } = await params;
+  return { title: `@${handle} · Adex ONE` };
+}
 
-export default function ProfilePage() {
-  const params = useParams();
-  const handle = String(params.handle);
-  const person = getPerson(handle) ?? peopleList[0];
-  const [following, setFollowing] = useState(!!person.isFollowing);
-  const [tab, setTab] = useState<"overview" | "posts" | "achievements" | "communities">("overview");
+export default async function PublicProfilePage({ params }: { params: Promise<{ handle: string }> }) {
+  await requireUser();
+  const { handle } = await params;
+  const data = await getPublicProfile(handle);
+  if (!data) notFound();
 
-  const isMe = person.isMe;
-  const posts = feedPosts.filter((p) => p.handle === handle);
-  const topStrats = breakdownBy("strategy").slice(0, 4);
+  const { target, isOwner, locked, counts } = data;
 
   return (
     <div className="mx-auto max-w-4xl space-y-5">
-      {/* Header */}
-      <Reveal>
-        <Card className="overflow-hidden">
-          <div className="relative h-36" style={{ background: `linear-gradient(120deg, ${person.cover[0]}, ${person.cover[1]})` }}>
-            <div className="grid-bg absolute inset-0 opacity-25" />
-            <span className="absolute right-5 top-4 text-[30px] opacity-90">{person.flag}</span>
-          </div>
-          <div className="px-5 pb-5 sm:px-6">
-            <div className="-mt-12 flex flex-wrap items-end justify-between gap-4">
-              <div className="flex items-end gap-4">
-                <div className="rounded-full border-4 border-panel"><Avatar name={person.name} size={96} /></div>
-                <div className="pb-1">
-                  <div className="flex items-center gap-2 text-[22px] font-semibold tracking-tight text-text">{person.name} {person.verified && <Verified size={17} />}</div>
-                  <div className="flex items-center gap-2 text-[13px] text-muted">@{person.handle}
-                    <span className="rounded-full px-2 py-0.5 text-[11px] font-bold" style={{ background: `color-mix(in srgb, ${tierColor[person.tier]} 14%, transparent)`, color: tierColor[person.tier] }}>{person.tier}</span>
-                  </div>
+      <Card className="overflow-hidden">
+        <div className="relative h-32 bg-gradient-to-br from-panel-3 to-panel-2">
+          <div className="grid-bg absolute inset-0 opacity-25" />
+        </div>
+        <div className="px-5 pb-5 sm:px-6">
+          <div className="-mt-12 flex flex-wrap items-end justify-between gap-4">
+            <div className="flex items-end gap-4">
+              <div className="rounded-full border-4 border-panel">
+                <Avatar name={target.name} size={96} />
+              </div>
+              <div className="pb-1">
+                <div className="flex items-center gap-2 text-[22px] font-semibold tracking-tight text-text">
+                  {target.name}
+                </div>
+                <div className="flex items-center gap-2 text-[13px] text-muted">
+                  @{target.handle}
+                  <Badge tone={target.visibility === "PUBLIC" ? "positive" : "neutral"}>
+                    {target.visibility === "PUBLIC" ? "Public" : "Private"}
+                  </Badge>
                 </div>
               </div>
-              <div className="flex gap-2 pb-1">
-                {isMe ? (
-                  <Button variant="secondary" size="sm" className="gap-1.5"><Settings2 size={14} /> Edit profile</Button>
-                ) : (
-                  <>
-                    <Link href="/inbox"><Button variant="secondary" size="sm" className="gap-1.5"><MessageCircle size={14} /> Message</Button></Link>
-                    <Button variant={following ? "outline" : "primary"} size="sm" className="gap-1.5" onClick={() => setFollowing((f) => !f)}>
-                      {following ? <><Check size={14} /> Following</> : <><UserPlus size={14} /> Follow</>}
-                    </Button>
-                  </>
-                )}
-              </div>
             </div>
-
-            <div className="mt-3 text-[13px] font-medium text-text-2">{person.title}</div>
-            <p className="mt-2 max-w-xl text-[13.5px] leading-relaxed text-text-2">{person.bio}</p>
-
-            <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[12.5px] text-muted">
-              <span className="flex items-center gap-1.5"><MapPin size={13} /> {person.country}</span>
-              <span className="flex items-center gap-1.5"><Calendar size={13} /> Joined {person.joined}</span>
-              <span className="flex items-center gap-1.5"><Award size={13} /> {person.experience} experience</span>
+            <div className="flex gap-2 pb-1">
+              {isOwner ? (
+                <Link href="/settings"><Button variant="secondary" size="sm">Edit profile</Button></Link>
+              ) : (
+                <FollowButton
+                  targetId={target.id}
+                  initialFollowing={"isFollowing" in data ? !!data.isFollowing : false}
+                />
+              )}
             </div>
+          </div>
 
-            <div className="mt-4 flex flex-wrap items-center gap-5 text-[13px]">
-              <span><b className="text-text">{person.following}</b> <span className="text-muted">Following</span></span>
-              <span><b className="text-text">{person.followers.toLocaleString()}</b> <span className="text-muted">Followers</span></span>
-              <span><b className="text-text">{person.trades}</b> <span className="text-muted">Trades</span></span>
-            </div>
+          {target.title && <div className="mt-3 text-[13px] font-medium text-text-2">{target.title}</div>}
+          {target.bio && <p className="mt-2 max-w-xl text-[13.5px] leading-relaxed text-text-2">{target.bio}</p>}
+
+          <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[12.5px] text-muted">
+            {target.country && <span className="flex items-center gap-1.5"><MapPin size={13} /> {target.country}</span>}
+            <span className="flex items-center gap-1.5">
+              <Calendar size={13} /> Joined {target.createdAt.toLocaleDateString(undefined, { month: "short", year: "numeric" })}
+            </span>
+            {target.experience && <span className="flex items-center gap-1.5"><Award size={13} /> {target.experience}</span>}
+            <span className="font-mono text-faint">ID {target.id.slice(0, 10)}</span>
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center gap-5 text-[13px]">
+            <Link href={`/u/${target.handle}/following`} className="hover:text-text">
+              <b className="text-text">{counts.following}</b> <span className="text-muted">Following</span>
+            </Link>
+            <Link href={`/u/${target.handle}/followers`} className="hover:text-text">
+              <b className="text-text">{counts.followers}</b> <span className="text-muted">Followers</span>
+            </Link>
+            <span><b className="text-text">{counts.trades}</b> <span className="text-muted">Trades</span></span>
+          </div>
+        </div>
+      </Card>
+
+      {locked ? (
+        <Card className="p-12 text-center">
+          <Lock size={22} className="mx-auto text-muted" />
+          <div className="mt-3 text-[15px] font-semibold text-text">This profile is private</div>
+          <div className="mt-1 text-[12.5px] text-muted">
+            @{target.handle} hasn&apos;t made their trading activity public.
           </div>
         </Card>
-      </Reveal>
+      ) : (
+        <>
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+            <Stat label="Win rate" value={data.stats.winRate != null ? `${(data.stats.winRate * 100).toFixed(1)}%` : "—"} />
+            <Stat label="Total P&L" value={data.stats.totalPnl != null ? formatCurrency(data.stats.totalPnl) : "—"} tone={data.stats.totalPnl != null && data.stats.totalPnl >= 0 ? "pos" : data.stats.totalPnl != null ? "neg" : undefined} />
+            <Stat label="Profit factor" value={data.stats.profitFactor != null ? data.stats.profitFactor.toFixed(2) : "—"} />
+            <Stat label="Trades" value={String(data.stats.totalTrades)} />
+          </div>
 
-      {/* Verified stats */}
-      <Stagger className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {[
-          ["Verified return", formatPercent(person.gain), "pos"],
-          ["Win rate", `${person.winRate}%`, ""],
-          ["Consistency", String(person.consistency), ""],
-          ["Trades", String(person.trades), ""],
-        ].map(([k, v, t]) => (
-          <StaggerItem key={k}>
-            <Card className="p-[18px]">
-              <div className="text-[12px] text-muted">{k}</div>
-              <div className={cn("display mt-2 text-[24px] font-bold", t === "pos" ? "text-[var(--positive)]" : "text-text")}>{v}</div>
+          {data.equity.length > 1 && (
+            <Card className="p-5">
+              <CardHeader title="Equity curve" subtitle="Closed trades, cumulative P&L" className="px-0 pt-0" />
+              <EquityChart data={data.equity} height={240} />
             </Card>
-          </StaggerItem>
-        ))}
-      </Stagger>
+          )}
 
-      {/* Tabs */}
-      <div className="flex gap-1 overflow-x-auto border-b border-border">
-        {[["overview", "Overview"], ["posts", `Posts${posts.length ? ` (${posts.length})` : ""}`], ["achievements", "Achievements"], ["communities", "Communities"]].map(([v, l]) => (
-          <button key={v} onClick={() => setTab(v as typeof tab)} className={cn("relative -mb-px px-4 py-2.5 text-[13.5px] font-medium transition", tab === v ? "text-text" : "text-muted hover:text-text")}>
-            {l}{tab === v && <motion.span layoutId="profTab" className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-text" transition={{ type: "spring", stiffness: 320, damping: 26 }} />}
-          </button>
-        ))}
+          {data.openPositions.length > 0 && (
+            <Card className="p-5">
+              <CardHeader title="Open positions" subtitle={`${data.openPositions.length} live trade${data.openPositions.length === 1 ? "" : "s"}`} className="px-0 pt-0" />
+              <div className="space-y-2">
+                {data.openPositions.map((t) => (
+                  <PositionRow key={t.id} t={t} />
+                ))}
+              </div>
+            </Card>
+          )}
+
+          <Card className="p-5">
+            <CardHeader title="Recent trades" className="px-0 pt-0" action={<Badge tone="neutral">{data.trades.length}</Badge>} />
+            {data.trades.length === 0 ? (
+              <div className="py-8 text-center text-[13px] text-muted">
+                No shared trades yet.
+              </div>
+            ) : (
+              <div className="divide-y divide-border">
+                {data.trades.map((t) => (
+                  <TradeRow key={t.id} t={t} />
+                ))}
+              </div>
+            )}
+          </Card>
+        </>
+      )}
+    </div>
+  );
+}
+
+function Stat({ label, value, tone }: { label: string; value: string; tone?: "pos" | "neg" }) {
+  return (
+    <Card className="p-[18px]">
+      <div className="text-[12px] text-muted">{label}</div>
+      <div
+        className={cn(
+          "display mt-2 text-[22px] font-bold tabular",
+          tone === "pos" && "text-[var(--positive)]",
+          tone === "neg" && "text-[var(--negative)]",
+          !tone && "text-text"
+        )}
+      >
+        {value}
       </div>
+    </Card>
+  );
+}
 
-      <AnimatePresence mode="wait">
-        <motion.div key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.25 }}>
-          {tab === "overview" && (
-            <div className="space-y-5">
-              <Card className="p-5">
-                <CardHeader title="Verified performance" subtitle="Broker-synced equity curve" className="px-0 pt-0" action={<Badge tone="neutral"><Verified size={11} /> Verified</Badge>} />
-                <EquityChart data={equity} height={260} />
-              </Card>
-              <Card className="p-5">
-                <CardHeader title="Top strategies" className="px-0 pt-0" />
-                <div className="space-y-3.5">
-                  {topStrats.map((s) => {
-                    const max = Math.max(...topStrats.map((x) => Math.abs(x.pnl)));
-                    return (
-                      <div key={s.name}>
-                        <div className="mb-1.5 flex items-center justify-between text-[12.5px]"><span className="font-medium text-text">{s.name}</span><span className="tabular text-muted">{s.winRate.toFixed(0)}% · {s.trades}t</span></div>
-                        <div className="h-1.5 overflow-hidden rounded-full bg-panel-3"><div className="h-full rounded-full bg-text" style={{ width: `${(Math.abs(s.pnl) / max) * 100}%` }} /></div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </Card>
-            </div>
-          )}
+type RedactedTrade = {
+  id: string;
+  symbol: string;
+  direction: "LONG" | "SHORT";
+  status: "WIN" | "LOSS" | "BREAKEVEN" | "OPEN";
+  openedAt: Date;
+  closedAt: Date | null;
+  strategy: string | null;
+  pnl: number | null;
+  rMultiple: number | null;
+};
 
-          {tab === "posts" && (
-            <div className="space-y-4">
-              {posts.length === 0 ? (
-                <Card className="p-12 text-center text-[13.5px] text-muted">No posts yet.</Card>
-              ) : posts.map((p) => (
-                <Card key={p.id} className="p-5">
-                  <div className="flex items-center gap-2 text-[13px]"><Avatar name={person.name} size={32} /><span className="font-semibold text-text">{person.name}</span><span className="text-muted">· {p.time}</span></div>
-                  <p className="mt-2.5 text-[14px] leading-relaxed text-text-2">{p.text}</p>
-                  {p.type === "trade" && (
-                    <div className="mt-3 flex items-center justify-between rounded-[var(--radius-md)] border border-border bg-panel-2 px-4 py-3">
-                      <span className="flex items-center gap-2 font-semibold text-text">{p.direction === "long" ? <TrendingUp size={15} className="text-[var(--positive)]" /> : <TrendingDown size={15} className="text-[var(--negative)]" />}{p.symbol}</span>
-                      <span className={cn("display font-bold", (p.rMultiple ?? 0) >= 0 ? "text-[var(--positive)]" : "text-[var(--negative)]")}>{formatR(p.rMultiple ?? 0)}</span>
-                    </div>
-                  )}
-                  <div className="mt-3 flex gap-4 text-[12.5px] text-muted"><span>♥ {p.likes}</span><span>💬 {p.comments}</span></div>
-                </Card>
-              ))}
-            </div>
-          )}
+function PositionRow({ t }: { t: RedactedTrade }) {
+  const Icon = t.direction === "LONG" ? TrendingUp : TrendingDown;
+  return (
+    <div className="flex items-center justify-between rounded-md border border-border bg-panel-2 px-3.5 py-2.5">
+      <div className="flex items-center gap-2.5">
+        <Icon size={14} className={t.direction === "LONG" ? "text-[var(--positive)]" : "text-[var(--negative)]"} />
+        <div>
+          <div className="text-[13px] font-semibold text-text">{t.symbol}</div>
+          <div className="text-[11.5px] text-muted">Opened {t.openedAt.toLocaleDateString()}</div>
+        </div>
+      </div>
+      <Badge tone="neutral"><Target size={10} className="mr-1" /> Open</Badge>
+    </div>
+  );
+}
 
-          {tab === "achievements" && (
-            <Stagger className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-              {achievements.map((a) => {
-                const Icon = achIcons[a.icon] ?? Award;
-                return (
-                  <StaggerItem key={a.id}>
-                    <Card className={cn("p-5 text-center", !a.unlocked && "opacity-60")}>
-                      <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl border" style={{ borderColor: a.unlocked ? rarityColor[a.rarity] : "var(--border)", background: a.unlocked ? `color-mix(in srgb, ${rarityColor[a.rarity]} 12%, transparent)` : "var(--panel-3)" }}>
-                        <Icon size={22} style={{ color: a.unlocked ? rarityColor[a.rarity] : "var(--faint)" }} />
-                      </div>
-                      <div className="mt-2.5 text-[13px] font-semibold text-text">{a.name}</div>
-                      <div className="mt-0.5 text-[11px] text-muted">{a.desc}</div>
-                    </Card>
-                  </StaggerItem>
-                );
-              })}
-            </Stagger>
-          )}
-
-          {tab === "communities" && (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              {person.communities.map((c) => (
-                <Link key={c} href="/community"><Card className="flex items-center gap-3 p-4 transition hover:border-border-strong">
-                  <div className="grid h-11 w-11 place-items-center rounded-xl bg-panel-3 text-[16px] font-bold text-text">{c[0]}</div>
-                  <div><div className="text-[14px] font-semibold text-text">{c}</div><div className="text-[12px] text-muted">Member</div></div>
-                  <Users size={16} className="ml-auto text-muted" />
-                </Card></Link>
-              ))}
-              {person.communities.length === 0 && <Card className="p-8 text-center text-[13px] text-muted sm:col-span-2">Not in any communities yet.</Card>}
-            </div>
-          )}
-        </motion.div>
-      </AnimatePresence>
+function TradeRow({ t }: { t: RedactedTrade }) {
+  const Icon = t.direction === "LONG" ? TrendingUp : TrendingDown;
+  return (
+    <div className="flex items-center justify-between py-2.5">
+      <div className="flex min-w-0 items-center gap-2.5">
+        <Icon size={14} className={t.direction === "LONG" ? "text-[var(--positive)]" : "text-[var(--negative)]"} />
+        <div className="min-w-0">
+          <div className="truncate text-[13px] font-semibold text-text">{t.symbol}</div>
+          <div className="truncate text-[11.5px] text-muted">
+            {t.closedAt?.toLocaleDateString() ?? "—"}{t.strategy ? ` · ${t.strategy}` : ""}
+          </div>
+        </div>
+      </div>
+      <div className="flex items-center gap-3 text-[12.5px] tabular">
+        {t.rMultiple != null && (
+          <span className={cn("font-semibold", t.rMultiple >= 0 ? "text-[var(--positive)]" : "text-[var(--negative)]")}>
+            {formatR(t.rMultiple)}
+          </span>
+        )}
+        {t.pnl != null && (
+          <span className={cn("display font-semibold", t.pnl >= 0 ? "text-[var(--positive)]" : "text-[var(--negative)]")}>
+            {formatCurrency(t.pnl)}
+          </span>
+        )}
+        {t.pnl == null && t.rMultiple == null && (
+          <Badge tone={t.status === "WIN" ? "positive" : t.status === "LOSS" ? "negative" : "neutral"}>
+            {t.status}
+          </Badge>
+        )}
+      </div>
     </div>
   );
 }

@@ -2,8 +2,7 @@
 // Postgres via Prisma. Add DATABASE_URL to .env and run `npx prisma migrate dev`.
 
 generator client {
-  provider        = "prisma-client-js"
-  previewFeatures = ["driverAdapters"]
+  provider = "prisma-client-js"
 }
 
 datasource db {
@@ -81,6 +80,8 @@ model User {
   verificationTokens VerificationToken[]
   achievements       UserAchievement[]
   auditLogs          AuditLog[]
+  giftsReceived      GiftedAccess[]       @relation("GiftRecipient")
+  giftsGranted       GiftedAccess[]       @relation("GiftGranter")
 
   @@index([handle])
   @@index([createdAt])
@@ -568,6 +569,41 @@ model Payment {
   createdAt       DateTime @default(now())
 
   @@index([userId, createdAt])
+}
+
+/* ============ Trial / Gifted access ============ */
+
+enum GiftStatus {
+  ACTIVE
+  EXPIRED
+  REVOKED
+}
+
+/**
+ * Admin-granted trial access. Independent of Subscription / Invoice /
+ * Payment so it never collides with paid billing records. `isAccessActive`
+ * (plan.ts) combines a paid ACTIVE subscription with any ACTIVE+unexpired gift.
+ */
+model GiftedAccess {
+  id            String     @id @default(cuid())
+  userId        String
+  user          User       @relation("GiftRecipient", fields: [userId], references: [id], onDelete: Cascade)
+  grantedById   String?
+  grantedBy     User?      @relation("GiftGranter", fields: [grantedById], references: [id], onDelete: SetNull)
+  tier          PlanTier   @default(PRO)
+  durationDays  Int
+  startAt       DateTime   @default(now())
+  expiresAt     DateTime
+  status        GiftStatus @default(ACTIVE)
+  reason        String?
+  note          String?
+  revokedAt     DateTime?
+  revokedById   String?
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  @@index([userId, status])
+  @@index([status, expiresAt])
 }
 
 /* ============ Admin ============ */

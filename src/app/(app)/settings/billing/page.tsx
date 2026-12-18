@@ -1,8 +1,10 @@
 import Link from "next/link";
-import { Check, Wallet, Receipt, Clock } from "lucide-react";
+import { Check, Wallet, Receipt, Clock, Gift } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { startUsdtCheckout } from "@/app/actions/checkout";
+import { getMyGiftHistory, getMyActiveGift } from "@/lib/user-data";
+import { Badge } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 
@@ -14,7 +16,7 @@ const NETWORKS: Array<{ key: "TRC20" | "ERC20" | "BEP20"; label: string; sub: st
 
 export default async function BillingPage() {
   const user = await requireUser();
-  const [subscription, plans, invoices, payments] = await Promise.all([
+  const [subscription, plans, invoices, payments, activeGift, giftHistory] = await Promise.all([
     prisma.subscription.findUnique({ where: { userId: user.id }, include: { plan: true } }),
     prisma.plan.findMany({ where: { active: true }, orderBy: { priceMonthly: "asc" } }),
     prisma.invoice.findMany({
@@ -28,12 +30,79 @@ export default async function BillingPage() {
       orderBy: { createdAt: "desc" },
       take: 10,
     }),
+    getMyActiveGift(),
+    getMyGiftHistory(),
   ]);
 
   return (
     <div className="mx-auto max-w-4xl px-6 py-8">
       <h1 className="text-[22px] font-medium tracking-tight text-text">Billing</h1>
       <p className="mt-1 text-[13px] text-muted">Manage your subscription and USDT payments.</p>
+
+      {/* Gifted access — admin-granted trials, kept entirely separate from paid billing */}
+      {(activeGift || giftHistory.length > 0) && (
+        <section className="mt-8 rounded-lg border border-border bg-panel p-5">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2 text-[14px] font-semibold text-text">
+              <Gift size={14} /> Gifted access
+            </div>
+            {activeGift ? (
+              <Badge tone="positive">Active · {activeGift.daysLeft}d left</Badge>
+            ) : (
+              <Badge tone="neutral">No active gift</Badge>
+            )}
+          </div>
+          <p className="mt-1 text-[12px] text-muted">
+            Trials granted directly by the Adex administration. Independent of any paid subscription.
+          </p>
+
+          {activeGift && (
+            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {[
+                ["Tier", activeGift.tier],
+                ["Duration", `${activeGift.durationDays} days`],
+                ["Received", activeGift.startAt.toLocaleDateString()],
+                ["Expires", activeGift.expiresAt.toLocaleDateString()],
+              ].map(([k, v]) => (
+                <div key={k} className="rounded-md border border-border bg-panel-2 p-3">
+                  <div className="text-[11px] text-muted">{k}</div>
+                  <div className="mt-0.5 text-[13.5px] font-semibold text-text">{v}</div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {giftHistory.length > 0 && (
+            <div className="mt-5">
+              <div className="text-[11.5px] font-semibold uppercase tracking-wide text-faint">History</div>
+              <div className="mt-2 divide-y divide-border">
+                {giftHistory.map((g) => {
+                  const live = g.status === "ACTIVE" && g.expiresAt < new Date() ? "EXPIRED" : g.status;
+                  return (
+                    <div key={g.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-[12.5px]">
+                      <div>
+                        <span className="font-medium text-text">{g.durationDays}d · {g.tier}</span>
+                        <span className="ml-2 text-muted">
+                          {g.startAt.toLocaleDateString()} → {g.expiresAt.toLocaleDateString()}
+                        </span>
+                        {g.grantedBy && <span className="ml-2 text-faint">by @{g.grantedBy.handle}</span>}
+                        {g.reason && <div className="mt-0.5 text-[11.5px] text-muted">&quot;{g.reason}&quot;</div>}
+                      </div>
+                      <Badge
+                        tone={
+                          live === "ACTIVE" ? "positive" : live === "EXPIRED" ? "neutral" : "negative"
+                        }
+                      >
+                        {live}
+                      </Badge>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </section>
+      )}
 
       {/* Current plan */}
       <section className="mt-8 rounded-lg border border-border bg-panel p-5">

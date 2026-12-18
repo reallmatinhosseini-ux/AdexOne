@@ -1,11 +1,12 @@
 import Link from "next/link";
-import { LayoutDashboard, Users, Receipt, ShieldCheck, Wallet, ScrollText } from "lucide-react";
+import { LayoutDashboard, Users, Receipt, ShieldCheck, Wallet, ScrollText, Gift } from "lucide-react";
 import { Wordmark } from "@/components/brand";
 
 const NAV = [
   { label: "Overview", href: "/admin", icon: LayoutDashboard },
   { label: "Payments", href: "/admin/payments", icon: Receipt },
   { label: "Users", href: "/admin/users", icon: Users },
+  { label: "Gifts & Trials", href: "/admin/gifts", icon: Gift },
   { label: "Wallets", href: "/admin/wallets", icon: Wallet },
   { label: "Audit log", href: "/admin/audit", icon: ScrollText },
 ];

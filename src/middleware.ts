@@ -6,7 +6,7 @@ import { NextResponse, type NextRequest } from "next/server";
  * server components via requireUser()/requireAdmin() so rendering is safe.
  */
 
-const PROTECTED = [/^\/dashboard/, /^\/journal/, /^\/analytics/, /^\/ai/, /^\/accounts/, /^\/leaderboards/, /^\/profile/, /^\/settings/, /^\/checkout/, /^\/u\//];
+const PROTECTED = [/^\/dashboard/, /^\/journal/, /^\/analytics/, /^\/ai/, /^\/accounts/, /^\/leaderboards/, /^\/profile/, /^\/settings/, /^\/checkout/, /^\/u\//, /^\/discover/];
 const AUTH_ROUTES = [/^\/login/, /^\/register/, /^\/forgot-password/];
 const ADMIN = [/^\/admin/];
 

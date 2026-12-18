@@ -3,6 +3,7 @@ import { TrendingUp, TrendingDown, Plus, Sparkles, Wallet, NotebookPen } from "l
 import { Card, CardHeader, Button, Badge } from "@/components/ui";
 import { EquityChart } from "@/components/charts";
 import { MotivationBanner, PrivacySetup } from "@/components/dashboard-header";
+import { GiftBanner } from "@/components/gift-banner";
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { computeStats, equityCurve } from "@/lib/stats";
@@ -41,6 +42,7 @@ export default async function DashboardPage() {
   return (
     <div className="space-y-5">
       <MotivationBanner firstName={user.name.split(" ")[0] ?? "there"} />
+      <GiftBanner />
       <PrivacySetup />
 
       {isNew ? (

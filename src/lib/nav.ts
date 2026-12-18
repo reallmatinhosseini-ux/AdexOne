@@ -6,6 +6,7 @@ import {
   Wallet,
   UserRound,
   Settings,
+  Compass,
   type LucideIcon,
 } from "lucide-react";
 
@@ -34,6 +35,10 @@ export const navSections: NavSection[] = [
       { label: "AI Intelligence", href: "/ai", icon: Sparkles },
       { label: "Accounts", href: "/accounts", icon: Wallet },
     ],
+  },
+  {
+    title: "Social",
+    items: [{ label: "Discover", href: "/discover", icon: Compass }],
   },
   {
     title: "Account",
