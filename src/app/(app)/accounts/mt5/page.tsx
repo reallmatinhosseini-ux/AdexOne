@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Download, Shield, Zap, Copy, CheckCircle2, AlertTriangle, RefreshCw } from "lucide-react";
+import { Download, Shield, Zap, CheckCircle2, AlertTriangle, FolderOpen, FileCode, Globe, MousePointerClick, KeyRound, Terminal } from "lucide-react";
 import { Card, Button, Badge } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
@@ -74,16 +74,80 @@ export default async function Mt5Page() {
         </a>
       </Card>
 
-      {/* Installation instructions */}
-      <Card className="p-5">
-        <div className="text-[14px] font-semibold text-text">Installation (5 minutes)</div>
-        <ol className="mt-3 space-y-2 text-[13px] leading-relaxed text-text-2">
-          <li><b>1.</b> In MT5 Terminal: <b>File → Open Data Folder</b> → open <code className="rounded bg-panel-3 px-1">MQL5/Experts/</code>. Copy <code className="rounded bg-panel-3 px-1">AdexSync.mq5</code> there.</li>
-          <li><b>2.</b> In MetaEditor: open the file → press <b>F7</b> to compile. You should see <code className="rounded bg-panel-3 px-1">AdexSync.ex5</code> appear.</li>
-          <li><b>3.</b> In MT5 → Tools → Options → <b>Expert Advisors</b> → check <i>Allow WebRequest for listed URL</i> → add <code className="rounded bg-panel-3 px-1">https://www.goadex.com</code> <span className="text-[var(--warning)]">(use www — the bare domain won&apos;t work)</span></li>
-          <li><b>4.</b> Drag AdexSync from the Navigator onto any chart. In the dialog, open the <b>Inputs</b> tab. Paste your Sync Token below.</li>
-          <li><b>5.</b> Done. Your trading history syncs within one minute and refreshes every 60s.</li>
-        </ol>
+      {/* Installation guide — teaches every user, step by step */}
+      <Card className="p-5 sm:p-6">
+        <div className="flex items-center gap-2">
+          <div className="text-[15px] font-semibold text-text">Step-by-step setup</div>
+          <Badge tone="neutral">~5 min</Badge>
+        </div>
+        <p className="mt-1 text-[12.5px] text-muted">Follow these in order. You only do this once per MT5 account.</p>
+
+        <div className="mt-5 space-y-4">
+          <GuideStep n={1} icon={<Download size={16} />} title="Download the connector">
+            Click <b>Download .mq5</b> above. It saves <code className="rounded bg-panel-3 px-1 text-[12px]">AdexSync.mq5</code> to your Downloads folder.
+          </GuideStep>
+          <GuideStep n={2} icon={<FolderOpen size={16} />} title="Open your MT5 data folder">
+            In MetaTrader 5: <b>File → Open Data Folder</b>. In the window that opens, go into
+            <code className="mx-1 rounded bg-panel-3 px-1 text-[12px]">MQL5 → Experts</code> and move the downloaded
+            <code className="mx-1 rounded bg-panel-3 px-1 text-[12px]">AdexSync.mq5</code> into it.
+          </GuideStep>
+          <GuideStep n={3} icon={<FileCode size={16} />} title="Compile it">
+            Press <b>F4</b> to open MetaEditor → double-click <code className="rounded bg-panel-3 px-1 text-[12px]">AdexSync.mq5</code> →
+            press <b>F7</b>. You should see <b>0 errors</b> and a new <code className="rounded bg-panel-3 px-1 text-[12px]">AdexSync.ex5</code>.
+          </GuideStep>
+          <GuideStep n={4} icon={<Globe size={16} />} title="Allow the web address">
+            MT5 → <b>Tools → Options → Expert Advisors</b> → tick <i>Allow WebRequest for listed URL</i> → add{" "}
+            <code className="rounded bg-panel-3 px-1 text-[12px]">https://www.goadex.com</code>{" "}
+            <span className="font-semibold text-[var(--warning)]">(must include www)</span>.
+          </GuideStep>
+          <GuideStep n={5} icon={<MousePointerClick size={16} />} title="Attach it to a chart">
+            Press <b>Ctrl+N</b> (Navigator) → <b>Expert Advisors</b> → drag <b>AdexSync</b> onto any open chart. Make sure the{" "}
+            <b>Algo Trading</b> button in the top toolbar is green.
+          </GuideStep>
+          <GuideStep n={6} icon={<KeyRound size={16} />} title="Paste your Sync Token" last>
+            In the popup → <b>Inputs</b> tab → set <b>SyncToken</b> to the token shown on your connection below → <b>OK</b>.
+            Within a minute your trades import and your badge turns <span className="font-semibold text-[var(--positive)]">Verified</span>.
+          </GuideStep>
+        </div>
+      </Card>
+
+      {/* Troubleshooting */}
+      <Card className="p-5 sm:p-6">
+        <div className="flex items-center gap-2 text-[14px] font-semibold text-text">
+          <Terminal size={15} /> Not syncing? Check the Experts tab
+        </div>
+        <p className="mt-1 text-[12.5px] text-muted">
+          In MT5 press <b>Ctrl+T</b> → <b>Experts</b> tab. The connector prints its status there.
+        </p>
+        <div className="mt-4 overflow-x-auto">
+          <table className="w-full min-w-[520px] text-[12.5px]">
+            <thead>
+              <tr className="border-b border-border text-left text-[11px] uppercase tracking-wide text-faint">
+                <th className="py-2 pr-4 font-medium">It says</th>
+                <th className="py-2 pr-4 font-medium">Meaning</th>
+                <th className="py-2 font-medium">Fix</th>
+              </tr>
+            </thead>
+            <tbody className="text-text-2">
+              {[
+                ["synced N deal(s)", "Working", "Nothing — check your Journal"],
+                ["HTTP 401", "Wrong or empty token", "Re-copy your token into the EA Inputs"],
+                ["HTTP 0 / err 4014 / 4060", "WebRequest not allowed", "Add https://www.goadex.com in Options (step 4)"],
+                ["Missing SyncToken", "Token left blank", "Paste the token in the Inputs tab"],
+                ["(nothing prints)", "Algo Trading is off", "Click the green Algo Trading button"],
+              ].map(([a, b, c]) => (
+                <tr key={a} className="border-b border-border last:border-0">
+                  <td className="py-2.5 pr-4"><code className="rounded bg-panel-3 px-1 text-[11.5px]">{a}</code></td>
+                  <td className="py-2.5 pr-4 text-muted">{b}</td>
+                  <td className="py-2.5">{c}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-4 text-[11.5px] text-faint">
+          MetaTrader 5 runs on Windows; on Mac use the MetaQuotes Mac build (or MT5 under Parallels/CrossOver) — the steps are identical once MT5 is open.
+        </p>
       </Card>
 
       {/* Connections */}
@@ -103,6 +167,24 @@ export default async function Mt5Page() {
           {accounts.map((a) => <ConnectionRow key={a.id} account={a} />)}
         </div>
       )}
+    </div>
+  );
+}
+
+function GuideStep({ n, icon, title, children, last }: { n: number; icon: React.ReactNode; title: string; children: React.ReactNode; last?: boolean }) {
+  return (
+    <div className="relative flex gap-4">
+      {!last && <span className="absolute left-[18px] top-10 bottom-0 w-px bg-border" />}
+      <div className="relative z-10 grid h-9 w-9 shrink-0 place-items-center rounded-full border border-border bg-panel-2 text-text">
+        {icon}
+      </div>
+      <div className="min-w-0 flex-1 pb-1">
+        <div className="flex items-center gap-2">
+          <span className="mono-tag text-[11px] font-bold text-faint">{String(n).padStart(2, "0")}</span>
+          <span className="text-[13.5px] font-semibold text-text">{title}</span>
+        </div>
+        <div className="mt-1 text-[13px] leading-relaxed text-text-2">{children}</div>
+      </div>
     </div>
   );
 }
