@@ -18,6 +18,11 @@ export interface Viewer {
   email: string;
   avatarUrl: string | null;
   role: "USER" | "ADMIN";
+  plan: {
+    tier: "STARTER" | "PRO" | "ELITE";
+    source: "paid" | "gift" | "none";
+    daysLeft: number | null;
+  };
 }
 
 export function Sidebar({ viewer }: { viewer: Viewer }) {
@@ -89,21 +94,8 @@ export function Sidebar({ viewer }: { viewer: Viewer }) {
         ))}
       </nav>
 
-      {/* Upgrade card */}
-      {!collapsed && (
-        <div className="mx-3 mb-3 rounded-[var(--radius-lg)] border border-border bg-panel-2 p-3.5">
-          <div className="flex items-center gap-2">
-            <span className="rounded-md border border-border bg-panel-3 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-text">Pro</span>
-            <span className="flex items-center gap-1 text-[12.5px] font-semibold text-text">
-              <span className="live-dot h-1.5 w-1.5 rounded-full bg-[var(--accent)]" /> Trial · 12 days left
-            </span>
-          </div>
-          <p className="mt-1.5 text-[11.5px] leading-snug text-muted">Unlock unlimited AI reviews and verified competitions.</p>
-          <button className="mt-2.5 w-full rounded-[var(--radius-sm)] bg-[var(--primary)] py-1.5 text-[12px] font-semibold text-[var(--primary-fg)] transition hover:bg-[var(--primary-hover)]">
-            Upgrade plan
-          </button>
-        </div>
-      )}
+      {/* Plan card — real state from viewer.plan */}
+      {!collapsed && <PlanCard plan={viewer.plan} />}
 
       {/* Bottom */}
       <div className="border-t border-border p-3">
@@ -154,6 +146,73 @@ export function Sidebar({ viewer }: { viewer: Viewer }) {
         </button>
       </div>
     </aside>
+  );
+}
+
+/**
+ * Plan card — truth-only state:
+ *  - paid Pro/Elite → compact "Pro · Active · Manage"
+ *  - active gift    → "Pro · Gifted · Nd left" (distinct from paid)
+ *  - none           → "Starter · Upgrade"
+ * Never shows a trial that doesn't exist.
+ */
+function PlanCard({ plan }: { plan: Viewer["plan"] }) {
+  if (plan.source === "paid") {
+    const label = plan.tier === "ELITE" ? "Elite" : "Pro";
+    return (
+      <div className="mx-3 mb-3 rounded-[var(--radius-lg)] border border-border bg-panel-2 p-3.5">
+        <div className="flex items-center gap-2">
+          <span className="rounded-md border border-border bg-panel-3 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-text">{label}</span>
+          <span className="flex items-center gap-1 text-[12.5px] font-semibold text-text">
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--positive)]" /> Active
+          </span>
+        </div>
+        <p className="mt-1.5 text-[11.5px] leading-snug text-muted">Thanks for being a {label} member.</p>
+        <Link
+          href="/settings/billing"
+          className="mt-2.5 block w-full rounded-[var(--radius-sm)] border border-border bg-panel-3 py-1.5 text-center text-[12px] font-semibold text-text transition hover:bg-panel"
+        >
+          Manage subscription
+        </Link>
+      </div>
+    );
+  }
+
+  if (plan.source === "gift" && plan.daysLeft !== null) {
+    const label = plan.tier === "ELITE" ? "Elite" : plan.tier === "PRO" ? "Pro" : "Starter";
+    return (
+      <div className="mx-3 mb-3 rounded-[var(--radius-lg)] border border-[var(--accent)]/40 bg-[var(--accent-soft)] p-3.5">
+        <div className="flex items-center gap-2">
+          <span className="rounded-md border border-border bg-panel-3 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-text">{label}</span>
+          <span className="flex items-center gap-1 text-[12.5px] font-semibold text-text">
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" /> Gifted · {plan.daysLeft}d left
+          </span>
+        </div>
+        <p className="mt-1.5 text-[11.5px] leading-snug text-muted">Trial access granted by Adex admin.</p>
+        <Link
+          href="/settings/billing"
+          className="mt-2.5 block w-full rounded-[var(--radius-sm)] bg-[var(--primary)] py-1.5 text-center text-[12px] font-semibold text-[var(--primary-fg)] transition hover:bg-[var(--primary-hover)]"
+        >
+          Keep after trial
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mx-3 mb-3 rounded-[var(--radius-lg)] border border-border bg-panel-2 p-3.5">
+      <div className="flex items-center gap-2">
+        <span className="rounded-md border border-border bg-panel-3 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-muted">Starter</span>
+        <span className="text-[12.5px] font-semibold text-text">Free plan</span>
+      </div>
+      <p className="mt-1.5 text-[11.5px] leading-snug text-muted">Upgrade for unlimited AI reviews and verified competitions.</p>
+      <Link
+        href="/pricing"
+        className="mt-2.5 block w-full rounded-[var(--radius-sm)] bg-[var(--primary)] py-1.5 text-center text-[12px] font-semibold text-[var(--primary-fg)] transition hover:bg-[var(--primary-hover)]"
+      >
+        Upgrade to Pro
+      </Link>
+    </div>
   );
 }
 

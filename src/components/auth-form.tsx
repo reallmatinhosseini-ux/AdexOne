@@ -1,34 +1,14 @@
 "use client";
 
-import { useState, useActionState } from "react";
+import { useRef, useState, useActionState, useEffect } from "react";
 import Link from "next/link";
-import { Eye, EyeOff, Loader2, AlertCircle } from "lucide-react";
+import { Eye, EyeOff, Loader2, AlertCircle, Mail, CheckCircle2 } from "lucide-react";
 import { Button, Input, Label } from "@/components/ui";
-import { login, register, requestPasswordReset, type FormState } from "@/app/actions/auth";
-
-function SocialRow() {
-  return (
-    <div className="grid grid-cols-2 gap-3">
-      {[
-        { n: "Google", d: "M12 11v2.8h3.9c-.2 1-1.4 3-3.9 3-2.4 0-4.3-2-4.3-4.4S9.6 8 12 8c1.3 0 2.2.6 2.7 1l1.9-1.9C15.4 5.9 13.9 5.3 12 5.3 8.3 5.3 5.3 8.3 5.3 12s3 6.7 6.7 6.7c3.9 0 6.4-2.7 6.4-6.5 0-.5 0-.8-.1-1.2H12z" },
-        { n: "Apple", d: "M14.9 12.2c0-1.9 1.5-2.8 1.6-2.9-.9-1.3-2.2-1.5-2.7-1.5-1.2-.1-2.2.7-2.8.7-.6 0-1.5-.7-2.4-.666-1.2 0-2.4.7-3 1.8-1.3 2.2-.3 5.5.9 7.3.6.9 1.3 1.9 2.2 1.8.9 0 1.2-.6 2.3-.6s1.4.6 2.3.55c1 0 1.6-.9 2.2-1.8.7-1 .95-2 .97-2-.02 0-1.87-.72-1.87-2.95z" },
-      ].map((s) => (
-        <button
-          key={s.n}
-          type="button"
-          disabled
-          title="Social login — coming soon"
-          className="flex h-10 items-center justify-center gap-2 rounded-[var(--radius-md)] border border-border bg-panel-2 text-[13.5px] font-medium text-text opacity-60 transition-colors"
-        >
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" className="text-text-2">
-            <path d={s.d} />
-          </svg>
-          {s.n}
-        </button>
-      ))}
-    </div>
-  );
-}
+import {
+  login, register, requestPasswordReset, resetPassword,
+  verifyEmailOtp, resendOtp,
+  type FormState,
+} from "@/app/actions/auth";
 
 function ErrorRow({ message }: { message?: string }) {
   if (!message) return null;
@@ -48,6 +28,8 @@ function SubmitButton({ pending, label }: { pending: boolean; label: string }) {
   );
 }
 
+/* ============ Login ============ */
+
 export function LoginForm({ next }: { next?: string }) {
   const [state, action, pending] = useActionState<FormState, FormData>(login, null);
   const [show, setShow] = useState(false);
@@ -57,12 +39,7 @@ export function LoginForm({ next }: { next?: string }) {
       <h2 className="text-[26px] font-bold tracking-tight text-text">Welcome back</h2>
       <p className="mt-1.5 text-[14px] text-muted">Sign in to your Adex ONE workspace.</p>
 
-      <div className="mt-7"><SocialRow /></div>
-      <div className="my-6 flex items-center gap-3 text-[12px] text-faint">
-        <div className="h-px flex-1 bg-border" />or continue with email<div className="h-px flex-1 bg-border" />
-      </div>
-
-      <form action={action} className="space-y-4">
+      <form action={action} className="mt-7 space-y-4">
         <ErrorRow message={state?.error} />
         {next && <input type="hidden" name="next" value={next} />}
         <div>
@@ -92,6 +69,8 @@ export function LoginForm({ next }: { next?: string }) {
   );
 }
 
+/* ============ Register ============ */
+
 export function RegisterForm() {
   const [state, action, pending] = useActionState<FormState, FormData>(register, null);
   const [show, setShow] = useState(false);
@@ -99,14 +78,9 @@ export function RegisterForm() {
   return (
     <div>
       <h2 className="text-[26px] font-bold tracking-tight text-text">Create your account</h2>
-      <p className="mt-1.5 text-[14px] text-muted">Start journaling with an edge in under a minute.</p>
+      <p className="mt-1.5 text-[14px] text-muted">We&apos;ll send a 6-digit code to verify your email.</p>
 
-      <div className="mt-7"><SocialRow /></div>
-      <div className="my-6 flex items-center gap-3 text-[12px] text-faint">
-        <div className="h-px flex-1 bg-border" />or sign up with email<div className="h-px flex-1 bg-border" />
-      </div>
-
-      <form action={action} className="space-y-4">
+      <form action={action} className="mt-7 space-y-4">
         <ErrorRow message={state?.error} />
         <div>
           <Label htmlFor="rname">Your name</Label>
@@ -129,7 +103,7 @@ export function RegisterForm() {
           <input type="checkbox" required className="mt-0.5 accent-[var(--accent)]" defaultChecked />
           <span>I agree to the Terms of Service and Privacy Policy.</span>
         </label>
-        <SubmitButton pending={pending} label="Create account" />
+        <SubmitButton pending={pending} label="Send verification code" />
       </form>
 
       <p className="mt-6 text-center text-[13.5px] text-muted">
@@ -140,6 +114,80 @@ export function RegisterForm() {
   );
 }
 
+/* ============ Verify OTP ============ */
+
+export function VerifyOtpForm({ email }: { email: string }) {
+  const [state, action, pending] = useActionState<FormState, FormData>(verifyEmailOtp, null);
+  const [resendState, resendAction, resendPending] = useActionState<FormState, FormData>(resendOtp, null);
+  const [code, setCode] = useState(["", "", "", "", "", ""]);
+  const refs = useRef<Array<HTMLInputElement | null>>([]);
+  const value = code.join("");
+
+  useEffect(() => { refs.current[0]?.focus(); }, []);
+
+  function setAt(i: number, v: string) {
+    const digit = v.replace(/\D/g, "").slice(-1);
+    const next = [...code];
+    next[i] = digit;
+    setCode(next);
+    if (digit && i < 5) refs.current[i + 1]?.focus();
+  }
+
+  return (
+    <div>
+      <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-accent-soft">
+        <Mail size={24} style={{ color: "var(--accent)" }} />
+      </div>
+      <h2 className="mt-5 text-center text-[24px] font-bold tracking-tight text-text">Check your email</h2>
+      <p className="mx-auto mt-2 max-w-sm text-center text-[14px] text-muted">
+        We sent a 6-digit code to <span className="font-semibold text-text">{email}</span>. It expires in 10 minutes.
+      </p>
+
+      <form action={action} className="mt-7 space-y-4">
+        <ErrorRow message={state?.error} />
+        <input type="hidden" name="email" value={email} />
+        <input type="hidden" name="code" value={value} />
+        <div className="flex justify-center gap-2">
+          {code.map((d, i) => (
+            <input
+              key={i}
+              ref={(el) => { refs.current[i] = el; }}
+              value={d}
+              onChange={(e) => setAt(i, e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Backspace" && !code[i] && i > 0) refs.current[i - 1]?.focus();
+              }}
+              onPaste={(e) => {
+                const txt = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6);
+                if (!txt) return;
+                e.preventDefault();
+                const next = Array.from({ length: 6 }, (_, k) => txt[k] ?? "");
+                setCode(next);
+                refs.current[Math.min(txt.length, 5)]?.focus();
+              }}
+              inputMode="numeric"
+              maxLength={1}
+              className="h-14 w-11 rounded-[var(--radius-md)] border border-border bg-panel-2 text-center text-[20px] font-bold tabular text-text focus:border-[var(--accent)] focus:outline-none"
+            />
+          ))}
+        </div>
+        <SubmitButton pending={pending} label="Verify & continue" />
+      </form>
+
+      <form action={resendAction} className="mt-5 text-center text-[13px]">
+        <input type="hidden" name="email" value={email} />
+        <span className="text-muted">Didn&apos;t get it? </span>
+        <button type="submit" disabled={resendPending} className="font-semibold text-accent hover:underline disabled:opacity-60">
+          {resendPending ? "Sending…" : "Resend code"}
+        </button>
+        {resendState?.ok && <span className="ml-2 inline-flex items-center gap-1 text-[12.5px] text-[var(--positive)]"><CheckCircle2 size={12} /> Sent</span>}
+      </form>
+    </div>
+  );
+}
+
+/* ============ Forgot password ============ */
+
 export function ForgotForm() {
   const [state, action, pending] = useActionState<FormState, FormData>(requestPasswordReset, null);
 
@@ -147,9 +195,7 @@ export function ForgotForm() {
     return (
       <div className="text-center">
         <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-accent-soft">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-            <path d="M5 12l4.5 4.5L19 7" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
+          <CheckCircle2 size={24} style={{ color: "var(--accent)" }} />
         </div>
         <h2 className="mt-5 text-[22px] font-bold tracking-tight text-text">Check your inbox</h2>
         <p className="mx-auto mt-2 max-w-xs text-[14px] text-muted">
@@ -175,6 +221,33 @@ export function ForgotForm() {
       <p className="mt-6 text-center text-[13.5px] text-muted">
         Remember it? <Link href="/login" className="font-semibold text-accent hover:underline">Sign in</Link>
       </p>
+    </div>
+  );
+}
+
+/* ============ Reset password ============ */
+
+export function ResetForm({ token }: { token: string }) {
+  const [state, action, pending] = useActionState<FormState, FormData>(resetPassword, null);
+  const [show, setShow] = useState(false);
+  return (
+    <div>
+      <h2 className="text-[26px] font-bold tracking-tight text-text">Set a new password</h2>
+      <p className="mt-1.5 text-[14px] text-muted">Pick something you&apos;ll remember.</p>
+      <form action={action} className="mt-7 space-y-4">
+        <ErrorRow message={state?.error} />
+        <input type="hidden" name="token" value={token} />
+        <div>
+          <Label htmlFor="newpw">New password</Label>
+          <div className="relative">
+            <Input id="newpw" name="password" type={show ? "text" : "password"} required placeholder="At least 8 characters" className="pr-10" />
+            <button type="button" onClick={() => setShow((s) => !s)} className="absolute top-1/2 right-3 -translate-y-1/2 text-faint hover:text-text">
+              {show ? <EyeOff size={16} /> : <Eye size={16} />}
+            </button>
+          </div>
+        </div>
+        <SubmitButton pending={pending} label="Save & sign in" />
+      </form>
     </div>
   );
 }

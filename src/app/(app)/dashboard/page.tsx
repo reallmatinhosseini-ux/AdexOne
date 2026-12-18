@@ -145,7 +145,7 @@ function EmptyDashboard({ hasAccount }: { hasAccount: boolean }) {
           Your dashboard will come alive the moment you log your first trade. Every chart, metric and insight below is calculated from your real history — nothing fake, nothing shared.
         </p>
         <div className="mt-6 flex items-center justify-center gap-3">
-          <Button variant="primary" className="gap-1.5"><Plus size={15} /> Log your first trade</Button>
+          <Link href="/journal?new=1"><Button variant="primary" className="gap-1.5"><Plus size={15} /> Log your first trade</Button></Link>
           {!hasAccount && (
             <Link href="/accounts"><Button variant="secondary" className="gap-1.5"><Wallet size={15} /> Connect broker</Button></Link>
           )}

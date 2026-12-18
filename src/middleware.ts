@@ -7,7 +7,9 @@ import { NextResponse, type NextRequest } from "next/server";
  */
 
 const PROTECTED = [/^\/dashboard/, /^\/journal/, /^\/analytics/, /^\/ai/, /^\/accounts/, /^\/leaderboards/, /^\/profile/, /^\/settings/, /^\/checkout/, /^\/u\//, /^\/discover/];
-const AUTH_ROUTES = [/^\/login/, /^\/register/, /^\/forgot-password/];
+// Register/verify and reset-password must remain reachable even while signed in
+// (edge case: user clicks a reset link from another device while still logged in elsewhere).
+const AUTH_ROUTES = [/^\/login$/, /^\/register$/, /^\/forgot-password$/];
 const ADMIN = [/^\/admin/];
 
 export function middleware(req: NextRequest) {
