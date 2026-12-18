@@ -3,7 +3,8 @@ import { User, Shield, Eye, CreditCard, Globe, Lock, Check } from "lucide-react"
 import { Card, Button, Input, Label, Avatar } from "@/components/ui";
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
-import { updateProfile, updatePrivacy, changePassword } from "@/app/actions/user";
+import { updateProfile, changePassword } from "@/app/actions/user";
+import { PrivacyForm } from "./privacy-form";
 
 export const dynamic = "force-dynamic";
 
@@ -77,31 +78,15 @@ export default async function SettingsPage() {
         <Card id="privacy" className="p-6">
           <h2 className="text-[16px] font-semibold tracking-tight text-text">Privacy</h2>
           <p className="mt-0.5 text-[12.5px] text-muted">You choose exactly what's on your public profile.</p>
-          <form action={updatePrivacy} className="mt-5">
-            <Row title="Profile visibility" desc={user.visibility === "PUBLIC" ? "Anyone can discover your profile." : "Only you can see your profile."}>
-              <select name="visibility" defaultValue={user.visibility} className="h-9 rounded-[var(--radius-md)] border border-border bg-panel-2 px-3 text-[13px] text-text focus:border-border-strong focus:outline-none">
-                <option value="PRIVATE">Private</option>
-                <option value="PUBLIC">Public</option>
-              </select>
-            </Row>
-            {[
-              { key: "shareWinRate", title: "Share win rate", desc: "Your overall win %." },
-              { key: "shareReturn", title: "Share total return", desc: "Your cumulative P&L as a percentage." },
-              { key: "sharePnl", title: "Share P&L statistics", desc: "Average win/loss, profit factor, expectancy." },
-              { key: "shareHistory", title: "Share trading history", desc: "Equity curve and historical trades." },
-              { key: "shareAchievements", title: "Share achievements", desc: "Badges, streaks, and milestones." },
-              { key: "shareCommunity", title: "Share community activity", desc: "Posts and interactions in trading communities." },
-            ].map((o) => (
-              <Row key={o.key} title={o.title} desc={o.desc}>
-                <label className="relative inline-flex cursor-pointer items-center">
-                  <input type="checkbox" name={o.key} defaultChecked={user[o.key as keyof typeof user] as boolean} className="peer sr-only" />
-                  <span className="h-6 w-11 rounded-full bg-panel-3 peer-checked:bg-text" />
-                  <span className="absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white transition-transform peer-checked:translate-x-5" />
-                </label>
-              </Row>
-            ))}
-            <div className="mt-5 flex justify-end"><Button type="submit" variant="primary">Save privacy</Button></div>
-          </form>
+          <PrivacyForm viewer={{
+            visibility: user.visibility,
+            shareWinRate: user.shareWinRate,
+            shareReturn: user.shareReturn,
+            sharePnl: user.sharePnl,
+            shareHistory: user.shareHistory,
+            shareAchievements: user.shareAchievements,
+            shareCommunity: user.shareCommunity,
+          }} />
         </Card>
 
         {/* Security */}

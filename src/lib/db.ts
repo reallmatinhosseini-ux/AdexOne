@@ -1,6 +1,23 @@
 import { PrismaClient } from "@prisma/client";
 import { PrismaNeon } from "@prisma/adapter-neon";
+import { neonConfig } from "@neondatabase/serverless";
+import ws from "ws";
 import { env } from "./env";
+
+/**
+ * Neon driver transport config. Two things must be set or transactions break:
+ *  - poolQueryViaFetch: single queries go over HTTP fetch (fast cold start)
+ *  - webSocketConstructor: interactive transactions + upserts need a WebSocket;
+ *    Node runtimes (including Vercel's) don't always expose a global WebSocket,
+ *    so we provide `ws`. Without this, prisma.$transaction / upsert / createMany
+ *    throw "All attempts to open a WebSocket failed" — which was silently
+ *    breaking MT5 sync, signup-verify, and password reset in production.
+ */
+neonConfig.poolQueryViaFetch = true;
+if (typeof WebSocket === "undefined") {
+  // Only polyfill when the runtime has no native WebSocket.
+  neonConfig.webSocketConstructor = ws;
+}
 
 declare global {
   // eslint-disable-next-line no-var
