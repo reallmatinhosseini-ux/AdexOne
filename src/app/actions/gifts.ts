@@ -40,7 +40,9 @@ export async function grantGift(formData: FormData) {
   const expiresAt = addDuration(now, input.unit, input.amount);
   const durationDays = Math.ceil((expiresAt.getTime() - now.getTime()) / 86_400_000);
 
-  const gift = await prisma.giftedAccess.create({
+  let gift;
+  try {
+    gift = await prisma.giftedAccess.create({
     data: {
       userId: target.id,
       grantedById: admin.id,
@@ -53,6 +55,14 @@ export async function grantGift(formData: FormData) {
       note: input.note,
     },
   });
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    // Most common cause in prod: table not migrated yet.
+    if (/does not exist|relation|no such table/i.test(msg)) {
+      throw new Error("Gift table missing — run `npx prisma db push` once against the production DB.");
+    }
+    throw e;
+  }
 
   await prisma.auditLog.create({
     data: {

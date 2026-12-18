@@ -164,32 +164,44 @@ export async function getFollowList(handle: string, kind: "followers" | "followi
   return { locked: false as const, list: rows.map((r) => r.following) };
 }
 
-/** The active gift (if any) for the current user. */
+/**
+ * Active gift (if any) for the current user. Fail-soft: returns null on any
+ * DB error (e.g. GiftedAccess table not migrated yet) so the dashboard still
+ * renders.
+ */
 export async function getMyActiveGift() {
-  const session = await getSession();
-  if (!session) return null;
-  const now = new Date();
-  const gift = await prisma.giftedAccess.findFirst({
-    where: { userId: session.userId, status: "ACTIVE", expiresAt: { gt: now } },
-    include: { grantedBy: { select: { name: true, handle: true } } },
-    orderBy: { expiresAt: "desc" },
-  });
-  if (!gift) return null;
-  const msLeft = gift.expiresAt.getTime() - now.getTime();
-  return {
-    ...gift,
-    daysLeft: Math.max(0, Math.ceil(msLeft / 86_400_000)),
-  };
+  try {
+    const session = await getSession();
+    if (!session) return null;
+    const now = new Date();
+    const gift = await prisma.giftedAccess.findFirst({
+      where: { userId: session.userId, status: "ACTIVE", expiresAt: { gt: now } },
+      include: { grantedBy: { select: { name: true, handle: true } } },
+      orderBy: { expiresAt: "desc" },
+    });
+    if (!gift) return null;
+    const msLeft = gift.expiresAt.getTime() - now.getTime();
+    return {
+      ...gift,
+      daysLeft: Math.max(0, Math.ceil(msLeft / 86_400_000)),
+    };
+  } catch {
+    return null;
+  }
 }
 
-/** Full gift history for the current user (for Settings). */
+/** Full gift history for the current user (for Settings). Fail-soft. */
 export async function getMyGiftHistory() {
-  const session = await getSession();
-  if (!session) return [];
-  return prisma.giftedAccess.findMany({
-    where: { userId: session.userId },
-    include: { grantedBy: { select: { name: true, handle: true } } },
-    orderBy: { createdAt: "desc" },
-    take: 50,
-  });
+  try {
+    const session = await getSession();
+    if (!session) return [];
+    return await prisma.giftedAccess.findMany({
+      where: { userId: session.userId },
+      include: { grantedBy: { select: { name: true, handle: true } } },
+      orderBy: { createdAt: "desc" },
+      take: 50,
+    });
+  } catch {
+    return [];
+  }
 }
