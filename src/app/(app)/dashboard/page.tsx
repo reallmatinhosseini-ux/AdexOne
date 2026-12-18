@@ -40,7 +40,7 @@ export default async function DashboardPage() {
 
   return (
     <div className="space-y-5">
-      <MotivationBanner />
+      <MotivationBanner firstName={user.name.split(" ")[0] ?? "there"} />
       <PrivacySetup />
 
       {isNew ? (

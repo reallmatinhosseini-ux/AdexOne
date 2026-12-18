@@ -1,19 +1,17 @@
-"use client";
+import Link from "next/link";
+import { User, Shield, Eye, CreditCard, Globe, Lock, Check } from "lucide-react";
+import { Card, Button, Input, Label, Avatar } from "@/components/ui";
+import { prisma } from "@/lib/db";
+import { requireUser } from "@/lib/auth";
+import { updateProfile, updatePrivacy, changePassword } from "@/app/actions/user";
 
-import { useState } from "react";
-import { User, Shield, Eye, Bell, CreditCard, Check, Zap } from "lucide-react";
-import { Card, Button, Input, Label, Switch, Badge, Avatar } from "@/components/ui";
-import { Verified } from "@/components/shared";
-import { motion, AnimatePresence } from "@/components/motion";
-import { currentUser } from "@/lib/mock-data";
-import { cn } from "@/lib/utils";
+export const dynamic = "force-dynamic";
 
 const TABS = [
-  { id: "profile", label: "Profile", icon: User },
-  { id: "security", label: "Security", icon: Shield },
-  { id: "privacy", label: "Privacy", icon: Eye },
-  { id: "notifications", label: "Notifications", icon: Bell },
-  { id: "billing", label: "Billing", icon: CreditCard },
+  { label: "Profile", icon: User },
+  { label: "Privacy", icon: Eye },
+  { label: "Security", icon: Shield },
+  { label: "Billing", icon: CreditCard, href: "/settings/billing" },
 ];
 
 function Row({ title, desc, children }: { title: string; desc?: string; children?: React.ReactNode }) {
@@ -21,108 +19,114 @@ function Row({ title, desc, children }: { title: string; desc?: string; children
     <div className="flex items-center justify-between gap-4 border-b border-border py-4 last:border-0">
       <div>
         <div className="text-[13.5px] font-medium text-text">{title}</div>
-        {desc && <div className="text-[12.5px] text-muted">{desc}</div>}
+        {desc && <div className="mt-0.5 text-[12.5px] text-muted">{desc}</div>}
       </div>
       {children}
     </div>
   );
 }
 
-export default function SettingsPage() {
-  const [tab, setTab] = useState("profile");
-  const [toggles, setToggles] = useState({ public: true, verified: true, email: true, push: false, ai: true, comps: true });
-  const set = (k: keyof typeof toggles) => (v: boolean) => setToggles((t) => ({ ...t, [k]: v }));
+export default async function SettingsPage() {
+  const user = await requireUser();
+  const sub = await prisma.subscription.findUnique({ where: { userId: user.id }, include: { plan: true } });
 
   return (
-    <div className="grid grid-cols-1 gap-5 lg:grid-cols-[220px_1fr]">
-      {/* Tab nav */}
-      <nav className="flex gap-1.5 overflow-x-auto lg:flex-col">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[220px_1fr]">
+      {/* Quick nav */}
+      <nav className="space-y-0.5">
         {TABS.map((t) => (
-          <button key={t.id} onClick={() => setTab(t.id)} className={cn("relative flex items-center gap-2.5 whitespace-nowrap rounded-[var(--radius-md)] px-3 py-2.5 text-[13.5px] font-medium transition", tab === t.id ? "text-text" : "text-muted hover:text-text")}>
-            {tab === t.id && <motion.span layoutId="settingsTab" className="absolute inset-0 rounded-[var(--radius-md)] border border-border bg-panel-2" transition={{ type: "spring", stiffness: 320, damping: 26 }} />}
-            <t.icon size={16} className="relative z-10" />
-            <span className="relative z-10">{t.label}</span>
-          </button>
+          t.href ? (
+            <Link key={t.label} href={t.href} className="flex items-center gap-2.5 rounded-[var(--radius-md)] px-3 py-2 text-[13.5px] font-medium text-muted hover:bg-panel-3 hover:text-text">
+              <t.icon size={15} /> {t.label}
+            </Link>
+          ) : (
+            <a key={t.label} href={`#${t.label.toLowerCase()}`} className="flex items-center gap-2.5 rounded-[var(--radius-md)] px-3 py-2 text-[13.5px] font-medium text-muted hover:bg-panel-3 hover:text-text">
+              <t.icon size={15} /> {t.label}
+            </a>
+          )
         ))}
       </nav>
 
-      {/* Panels */}
-      <div className="min-w-0">
-        <AnimatePresence mode="wait">
-          <motion.div key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.25 }}>
-            {tab === "profile" && (
-              <Card className="p-6">
-                <h2 className="text-[16px] font-semibold tracking-tight text-text">Profile</h2>
-                <div className="mt-5 flex items-center gap-4">
-                  <Avatar name={currentUser.name} size={64} />
-                  <div><Button variant="secondary" size="sm">Change avatar</Button><div className="mt-1.5 text-[11.5px] text-faint">JPG or PNG, max 2MB</div></div>
-                </div>
-                <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <div><Label>First name</Label><Input defaultValue="Ethan" /></div>
-                  <div><Label>Last name</Label><Input defaultValue="Reynolds" /></div>
-                  <div><Label>Handle</Label><Input defaultValue={currentUser.handle} /></div>
-                  <div><Label>Title</Label><Input defaultValue={currentUser.title} /></div>
-                </div>
-                <div className="mt-4"><Label>Bio</Label><textarea rows={3} defaultValue={currentUser.bio} className="w-full resize-none rounded-[var(--radius-md)] border border-border bg-panel-2 px-3.5 py-2.5 text-[13.5px] text-text focus:border-border-strong focus:outline-none" /></div>
-                <div className="mt-5 flex justify-end gap-2"><Button variant="ghost">Cancel</Button><Button variant="primary">Save changes</Button></div>
-              </Card>
-            )}
+      <div className="space-y-6">
+        {/* Profile */}
+        <Card id="profile" className="p-6">
+          <h2 className="text-[16px] font-semibold tracking-tight text-text">Profile</h2>
+          <p className="mt-0.5 text-[12.5px] text-muted">Your public identity. Only fields you choose are shared publicly.</p>
+          <form action={updateProfile} className="mt-5 space-y-4">
+            <div className="flex items-center gap-4">
+              <Avatar name={user.name} size={64} />
+              <div className="text-[11.5px] text-faint">Avatar upload coming soon</div>
+            </div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div><Label>Display name</Label><Input name="name" defaultValue={user.name} required /></div>
+              <div><Label>Handle</Label><Input name="handle" defaultValue={user.handle} required /></div>
+              <div><Label>Country</Label><Input name="country" defaultValue={user.country ?? ""} placeholder="e.g. United Kingdom" /></div>
+              <div><Label>Title</Label><Input name="title" defaultValue={user.title ?? ""} placeholder="e.g. Funded Forex Trader" /></div>
+            </div>
+            <div><Label>Bio</Label>
+              <textarea name="bio" rows={3} defaultValue={user.bio ?? ""} placeholder="A short bio shown on your profile."
+                className="w-full resize-none rounded-[var(--radius-md)] border border-border bg-panel-2 px-3.5 py-2.5 text-[13.5px] text-text focus:border-border-strong focus:outline-none" />
+            </div>
+            <div className="flex justify-end gap-2.5 border-t border-border pt-4">
+              <Button type="submit" variant="primary">Save profile</Button>
+            </div>
+          </form>
+        </Card>
 
-            {tab === "security" && (
-              <Card className="p-6">
-                <h2 className="text-[16px] font-semibold tracking-tight text-text">Security</h2>
-                <div className="mt-4">
-                  <Row title="Password" desc="Last changed 3 months ago"><Button variant="secondary" size="sm">Change</Button></Row>
-                  <Row title="Two-factor authentication" desc="Add an extra layer of security"><Badge tone="positive"><Check size={11} /> Enabled</Badge></Row>
-                  <Row title="Active sessions" desc="2 devices currently signed in"><Button variant="secondary" size="sm">Manage</Button></Row>
-                  <Row title="API keys" desc="For programmatic access"><Button variant="secondary" size="sm">View</Button></Row>
-                </div>
-              </Card>
-            )}
+        {/* Privacy */}
+        <Card id="privacy" className="p-6">
+          <h2 className="text-[16px] font-semibold tracking-tight text-text">Privacy</h2>
+          <p className="mt-0.5 text-[12.5px] text-muted">You choose exactly what's on your public profile.</p>
+          <form action={updatePrivacy} className="mt-5">
+            <Row title="Profile visibility" desc={user.visibility === "PUBLIC" ? "Anyone can discover your profile." : "Only you can see your profile."}>
+              <select name="visibility" defaultValue={user.visibility} className="h-9 rounded-[var(--radius-md)] border border-border bg-panel-2 px-3 text-[13px] text-text focus:border-border-strong focus:outline-none">
+                <option value="PRIVATE">Private</option>
+                <option value="PUBLIC">Public</option>
+              </select>
+            </Row>
+            {[
+              { key: "shareWinRate", title: "Share win rate", desc: "Your overall win %." },
+              { key: "shareReturn", title: "Share total return", desc: "Your cumulative P&L as a percentage." },
+              { key: "sharePnl", title: "Share P&L statistics", desc: "Average win/loss, profit factor, expectancy." },
+              { key: "shareHistory", title: "Share trading history", desc: "Equity curve and historical trades." },
+              { key: "shareAchievements", title: "Share achievements", desc: "Badges, streaks, and milestones." },
+              { key: "shareCommunity", title: "Share community activity", desc: "Posts and interactions in trading communities." },
+            ].map((o) => (
+              <Row key={o.key} title={o.title} desc={o.desc}>
+                <label className="relative inline-flex cursor-pointer items-center">
+                  <input type="checkbox" name={o.key} defaultChecked={user[o.key as keyof typeof user] as boolean} className="peer sr-only" />
+                  <span className="h-6 w-11 rounded-full bg-panel-3 peer-checked:bg-text" />
+                  <span className="absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white transition-transform peer-checked:translate-x-5" />
+                </label>
+              </Row>
+            ))}
+            <div className="mt-5 flex justify-end"><Button type="submit" variant="primary">Save privacy</Button></div>
+          </form>
+        </Card>
 
-            {tab === "privacy" && (
-              <Card className="p-6">
-                <h2 className="text-[16px] font-semibold tracking-tight text-text">Privacy</h2>
-                <div className="mt-4">
-                  <Row title="Public profile" desc="Let anyone view your trading profile"><Switch checked={toggles.public} onChange={set("public")} /></Row>
-                  <Row title="Show verified P&L" desc="Display broker-verified returns publicly"><Switch checked={toggles.verified} onChange={set("verified")} /></Row>
-                  <Row title="Appear on leaderboards" desc="Compete in global & community rankings"><Switch checked={toggles.comps} onChange={set("comps")} /></Row>
-                </div>
-              </Card>
-            )}
+        {/* Security */}
+        <Card id="security" className="p-6">
+          <h2 className="text-[16px] font-semibold tracking-tight text-text">Security</h2>
+          <p className="mt-0.5 text-[12.5px] text-muted">Change your password. Email and 2FA coming soon.</p>
+          <form action={changePassword} className="mt-5 space-y-4">
+            <div><Label>Current password</Label><Input type="password" name="currentPassword" required /></div>
+            <div><Label>New password</Label><Input type="password" name="newPassword" required minLength={8} placeholder="At least 8 characters" /></div>
+            <div className="flex justify-end gap-2.5 border-t border-border pt-4">
+              <Button type="submit" variant="primary">Change password</Button>
+            </div>
+          </form>
+        </Card>
 
-            {tab === "notifications" && (
-              <Card className="p-6">
-                <h2 className="text-[16px] font-semibold tracking-tight text-text">Notifications</h2>
-                <div className="mt-4">
-                  <Row title="Email notifications" desc="Weekly reports and account activity"><Switch checked={toggles.email} onChange={set("email")} /></Row>
-                  <Row title="Push notifications" desc="Real-time alerts on your devices"><Switch checked={toggles.push} onChange={set("push")} /></Row>
-                  <Row title="AI insights" desc="Get notified when new patterns are detected"><Switch checked={toggles.ai} onChange={set("ai")} /></Row>
-                </div>
-              </Card>
-            )}
-
-            {tab === "billing" && (
-              <Card className="p-6">
-                <h2 className="text-[16px] font-semibold tracking-tight text-text">Billing</h2>
-                <div className="mt-5 flex items-center justify-between rounded-[var(--radius-lg)] border border-border bg-panel-2 p-4">
-                  <div className="flex items-center gap-3">
-                    <div className="grid h-10 w-10 place-items-center rounded-xl bg-panel-3"><Zap size={18} className="text-text" /></div>
-                    <div>
-                      <div className="flex items-center gap-2 text-[14px] font-semibold text-text">Pro plan <Badge tone="neutral">Trial</Badge></div>
-                      <div className="text-[12px] text-muted">12 days left · $29/mo after trial</div>
-                    </div>
-                  </div>
-                  <Button variant="primary" size="sm">Upgrade now</Button>
-                </div>
-                <div className="mt-4">
-                  <Row title="Payment method" desc="No card on file"><Button variant="secondary" size="sm">Add card</Button></Row>
-                  <Row title="Billing history" desc="Download past invoices"><Button variant="secondary" size="sm">View</Button></Row>
-                </div>
-              </Card>
-            )}
-          </motion.div>
-        </AnimatePresence>
+        {/* Billing shortcut */}
+        <Card className="flex items-center justify-between gap-4 p-5">
+          <div>
+            <div className="text-[14px] font-semibold text-text">Current plan: {sub?.plan.name ?? "Starter"} {sub?.status === "ACTIVE" && <span className="ml-1 rounded-full bg-[var(--positive-soft)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--positive)]">Active</span>}</div>
+            <div className="mt-0.5 text-[12.5px] text-muted">
+              {sub?.currentPeriodEnd ? `Renews ${new Date(sub.currentPeriodEnd).toLocaleDateString()}` : "Upgrade for auto-sync, AI reviews and communities."}
+            </div>
+          </div>
+          <Link href="/settings/billing"><Button variant="secondary" className="gap-1.5"><CreditCard size={14} /> Manage billing</Button></Link>
+        </Card>
       </div>
     </div>
   );

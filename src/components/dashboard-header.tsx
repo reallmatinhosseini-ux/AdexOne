@@ -5,7 +5,6 @@ import { motion, AnimatePresence } from "motion/react";
 import { Globe, Lock, Check, ChevronDown, Shield, X } from "lucide-react";
 import { Button, Switch } from "@/components/ui";
 import { hypeLines, motivationalLines } from "@/lib/social";
-import { currentUser } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
 
 function greeting() {
@@ -13,7 +12,7 @@ function greeting() {
   return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
 }
 
-export function MotivationBanner() {
+export function MotivationBanner({ firstName = "there" }: { firstName?: string }) {
   const [i, setI] = useState(0);
   const [bold, setBold] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -34,7 +33,7 @@ export function MotivationBanner() {
   return (
     <div className="relative flex flex-wrap items-end justify-between gap-4 pb-1">
       <div className="min-w-0">
-        <div className="text-[13px] font-medium text-muted">{mounted ? greeting() : "Welcome back"}, {currentUser.name.split(" ")[0]}</div>
+        <div className="text-[13px] font-medium text-muted">{mounted ? greeting() : "Welcome back"}, {firstName}</div>
         <div className="mt-1.5 h-[52px] overflow-hidden sm:h-[60px]">
           <AnimatePresence mode="wait">
             <motion.h1

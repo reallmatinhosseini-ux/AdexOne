@@ -8,7 +8,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { TradeModal } from "@/components/trade-modal";
 import { startTour } from "@/components/tour";
 import { Button, Avatar } from "@/components/ui";
-import { currentUser } from "@/lib/mock-data";
+import type { Viewer } from "./sidebar";
 
 const TITLES: Record<string, { title: string; sub: string }> = {
   "/dashboard": { title: "Dashboard", sub: "Your trading performance at a glance" },
@@ -22,7 +22,7 @@ const TITLES: Record<string, { title: string; sub: string }> = {
   "/settings": { title: "Settings", sub: "Account & preferences" },
 };
 
-export function Topbar() {
+export function Topbar({ viewer }: { viewer: Viewer }) {
   const pathname = usePathname();
   const [tradeOpen, setTradeOpen] = useState(false);
   const base = "/" + (pathname.split("/")[1] || "dashboard");
@@ -63,7 +63,7 @@ export function Topbar() {
             <span data-tour="theme"><ThemeToggle /></span>
 
             <Link href="/u/ethan_reynolds" className="ml-0.5" title="Your profile">
-              <Avatar name={currentUser.name} src={currentUser.avatar} size={36} />
+              <Avatar name={viewer.name} src={viewer.avatarUrl ?? undefined} size={36} />
             </Link>
           </div>
         </div>

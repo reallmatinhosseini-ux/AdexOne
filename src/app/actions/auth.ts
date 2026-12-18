@@ -119,13 +119,19 @@ const OnboardingSchema = z.object({
   visibility: z.enum(["PUBLIC", "PRIVATE"]).optional(),
 });
 
-export async function completeOnboarding(formData: FormData) {
+export async function completeOnboarding(formData?: FormData) {
   const user = await requireUser();
-  const parsed = OnboardingSchema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) throw new Error("Invalid onboarding data");
+  const data = formData ? OnboardingSchema.parse(Object.fromEntries(formData)) : {};
   await prisma.user.update({
     where: { id: user.id },
-    data: { ...parsed.data, onboardingComplete: true },
+    data: { ...data, onboardingComplete: true },
   });
   redirect("/dashboard");
+}
+
+/** Mark onboarding done and send to the guided tour. */
+export async function finishOnboardingWithTour() {
+  const user = await requireUser();
+  await prisma.user.update({ where: { id: user.id }, data: { onboardingComplete: true } });
+  redirect("/dashboard?tour=1");
 }

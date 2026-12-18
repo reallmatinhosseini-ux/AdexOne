@@ -17,6 +17,7 @@ import {
 import { Logo, Wordmark } from "@/components/brand";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button, Input, Label } from "@/components/ui";
+import { completeOnboarding, finishOnboardingWithTour } from "@/app/actions/auth";
 import { cn } from "@/lib/utils";
 
 const STEPS = ["Profile", "Experience", "Style", "Connect", "Done"];
@@ -60,9 +61,11 @@ export default function OnboardingPage() {
       <header className="flex items-center justify-between border-b border-border px-6 py-4">
         <Wordmark size={30} showTag={false} />
         <div className="flex items-center gap-3">
-          <button onClick={() => router.push("/dashboard")} className="text-[13px] font-medium text-muted hover:text-text">
-            Skip for now
-          </button>
+          <form action={completeOnboarding}>
+            <button type="submit" className="text-[13px] font-medium text-muted hover:text-text">
+              Skip for now
+            </button>
+          </form>
           <ThemeToggle />
         </div>
       </header>
@@ -192,10 +195,14 @@ export default function OnboardingPage() {
             <Button variant="primary" size="lg" onClick={next} className="gap-1.5">Continue <ChevronRight size={16} /></Button>
           ) : (
             <div className="ml-auto flex items-center gap-2.5">
-              <Button variant="ghost" size="lg" onClick={() => router.push("/dashboard")}>Skip tour</Button>
-              <Button variant="primary" size="lg" onClick={() => router.push("/dashboard?tour=1")} className="gap-1.5">
-                Take the tour <ChevronRight size={16} />
-              </Button>
+              <form action={completeOnboarding}>
+                <Button type="submit" variant="ghost" size="lg">Skip tour</Button>
+              </form>
+              <form action={finishOnboardingWithTour}>
+                <Button type="submit" variant="primary" size="lg" className="gap-1.5">
+                  Take the tour <ChevronRight size={16} />
+                </Button>
+              </form>
             </div>
           )}
         </div>

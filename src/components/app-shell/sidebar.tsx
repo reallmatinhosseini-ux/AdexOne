@@ -7,13 +7,20 @@ import { PanelLeftClose, PanelLeft, ChevronRight, LogOut } from "lucide-react";
 import { motion } from "motion/react";
 import { Wordmark, Monogram } from "@/components/brand";
 import { navSections, bottomNav } from "@/lib/nav";
-import { currentUser } from "@/lib/mock-data";
 import { Avatar } from "@/components/ui";
 import { SPRING } from "@/components/motion";
 import { logout } from "@/app/actions/auth";
 import { cn } from "@/lib/utils";
 
-export function Sidebar() {
+export interface Viewer {
+  name: string;
+  handle: string;
+  email: string;
+  avatarUrl: string | null;
+  role: "USER" | "ADMIN";
+}
+
+export function Sidebar({ viewer }: { viewer: Viewer }) {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
 
@@ -120,12 +127,12 @@ export function Sidebar() {
         })}
 
         <div className={cn("mt-2 flex items-center gap-2.5 rounded-[var(--radius-md)] px-1.5 py-1.5", collapsed && "justify-center px-0")}>
-          <Avatar name={currentUser.name} src={currentUser.avatar} size={collapsed ? 32 : 34} />
+          <Avatar name={viewer.name} src={viewer.avatarUrl ?? undefined} size={collapsed ? 32 : 34} />
           {!collapsed && (
             <>
               <div className="min-w-0 flex-1">
-                <div className="truncate text-[12.5px] font-semibold text-text">{currentUser.name}</div>
-                <div className="truncate text-[11px] text-muted">@{currentUser.handle}</div>
+                <div className="truncate text-[12.5px] font-semibold text-text">{viewer.name}</div>
+                <div className="truncate text-[11px] text-muted">@{viewer.handle}</div>
               </div>
               <form action={logout}>
                 <button type="submit" className="text-faint transition hover:text-[var(--negative)]" title="Sign out">
