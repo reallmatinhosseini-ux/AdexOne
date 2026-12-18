@@ -11,7 +11,7 @@
   "crons": [
     {
       "path": "/api/payments/poll",
-      "schedule": "* * * * *"
+      "schedule": "0 */12 * * *"
     }
   ]
 }
