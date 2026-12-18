@@ -43,6 +43,18 @@ export default async function Mt5Page() {
         {anyVerified ? <VerifiedBadge verified size="md" /> : <VerifiedBadge verified={false} size="md" />}
       </div>
 
+      {/* Why no password — set expectations up front */}
+      <Card className="flex items-start gap-3 border-[var(--accent)]/30 bg-[var(--accent-soft)] p-4">
+        <Shield size={18} className="mt-0.5 shrink-0 text-[var(--accent)]" />
+        <div className="text-[12.5px] leading-relaxed text-text-2">
+          <span className="font-semibold text-text">We never ask for your MT5 password — that&apos;s the point.</span>{" "}
+          Instead of handing over credentials, you install a small read-only tool (an Expert Advisor) inside
+          <span className="font-semibold text-text"> your own</span> MetaTrader 5. It pushes your closed trades to Adex
+          automatically. It can never place or cancel orders. Your connection turns{" "}
+          <span className="font-semibold text-[var(--positive)]">Verified</span> the moment the tool sends its first trade.
+        </div>
+      </Card>
+
       {/* Three-step card */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <Step n={1} title="Download" body="Grab the AdexSync Expert Advisor (.mq5)." icon={<Download size={16} />} />
@@ -68,7 +80,7 @@ export default async function Mt5Page() {
         <ol className="mt-3 space-y-2 text-[13px] leading-relaxed text-text-2">
           <li><b>1.</b> In MT5 Terminal: <b>File → Open Data Folder</b> → open <code className="rounded bg-panel-3 px-1">MQL5/Experts/</code>. Copy <code className="rounded bg-panel-3 px-1">AdexSync.mq5</code> there.</li>
           <li><b>2.</b> In MetaEditor: open the file → press <b>F7</b> to compile. You should see <code className="rounded bg-panel-3 px-1">AdexSync.ex5</code> appear.</li>
-          <li><b>3.</b> In MT5 → Tools → Options → <b>Expert Advisors</b> → check <i>Allow WebRequest for listed URL</i> → add <code className="rounded bg-panel-3 px-1">https://goadex.com</code></li>
+          <li><b>3.</b> In MT5 → Tools → Options → <b>Expert Advisors</b> → check <i>Allow WebRequest for listed URL</i> → add <code className="rounded bg-panel-3 px-1">https://www.goadex.com</code> <span className="text-[var(--warning)]">(use www — the bare domain won&apos;t work)</span></li>
           <li><b>4.</b> Drag AdexSync from the Navigator onto any chart. In the dialog, open the <b>Inputs</b> tab. Paste your Sync Token below.</li>
           <li><b>5.</b> Done. Your trading history syncs within one minute and refreshes every 60s.</li>
         </ol>

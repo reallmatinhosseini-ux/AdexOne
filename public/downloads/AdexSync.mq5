@@ -11,7 +11,8 @@
 //|       from goadex.com/accounts/mt5. OK.                          |
 //|    5. In MT5 → Tools → Options → Expert Advisors, enable         |
 //|       "Allow WebRequest for listed URL" and add:                 |
-//|         https://goadex.com                                       |
+//|         https://www.goadex.com                                   |
+//|       (use www — the bare domain redirects and MT5 won't follow) |
 //|                                                                  |
 //|  The EA then pushes your trading history (closed deals) to Adex. |
 //|  It runs on timer, read-only. It never places or cancels orders. |
@@ -20,8 +21,8 @@
 #property copyright "Adex ONE"
 #property version   "1.00"
 
-input string   SyncToken       = "";                        // Paste from goadex.com/accounts/mt5
-input string   SyncEndpoint    = "https://goadex.com/api/mt5/sync";
+input string   SyncToken       = "";                        // Paste from www.goadex.com/accounts/mt5
+input string   SyncEndpoint    = "https://www.goadex.com/api/mt5/sync";
 input int      PollSeconds     = 60;                        // How often to send updates
 input int      HistoryDays     = 365;                       // History window to sync on start
 
