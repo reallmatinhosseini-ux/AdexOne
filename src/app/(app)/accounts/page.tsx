@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { formatCurrency, formatPercent, cn } from "@/lib/utils";
 import { ConnectAccountDialog } from "./connect-dialog";
+import { Mt5ImportCard } from "./mt5-import-card";
 import { syncAccount, updateAccountVisibility, disconnectAccount } from "@/app/actions/accounts";
 
 export const dynamic = "force-dynamic";
@@ -59,7 +60,12 @@ export default async function AccountsPage() {
           </p>
           <div className="mt-6"><ConnectAccountDialog /></div>
         </Card>
-      ) : (
+      ) : null}
+
+      {/* Always-available MT5 statement import — works without API credentials */}
+      <Mt5ImportCard accounts={accounts.filter((a) => a.platform === "MT5").map((a) => ({ id: a.id, login: a.login, broker: a.broker }))} />
+
+      {accounts.length > 0 && (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {accounts.map((a) => {
             const sm = statusMeta[a.status];
