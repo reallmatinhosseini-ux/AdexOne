@@ -22,43 +22,77 @@ export function TradeModal({ open, onClose }: { open: boolean; onClose: () => vo
   const [pending, startTransition] = useTransition();
   const formRef = useRef<HTMLFormElement>(null);
 
+  function num(name: string, fallback = 0): number {
+    const f = formRef.current;
+    if (!f) return fallback;
+    const raw = new FormData(f).get(name);
+    const v = parseFloat(String(raw ?? ""));
+    return isNaN(v) ? fallback : v;
+  }
+  function str(name: string): string | undefined {
+    const f = formRef.current;
+    if (!f) return undefined;
+    const raw = new FormData(f).get(name);
+    const v = String(raw ?? "").trim();
+    return v || undefined;
+  }
+
   function save() {
     setError(null);
     const f = formRef.current;
     if (!f) return;
-    const data = new FormData(f);
-    const entry = parseFloat(String(data.get("entry") ?? "0"));
-    const exit = parseFloat(String(data.get("exit") ?? "0"));
-    const size = parseFloat(String(data.get("size") ?? "0"));
-    const riskPct = parseFloat(String(data.get("riskPct") ?? "0"));
-    const stopLoss = parseFloat(String(data.get("stopLoss") ?? "0")) || undefined;
-    const takeProfit = parseFloat(String(data.get("takeProfit") ?? "0")) || undefined;
 
-    // Rough P&L estimate (price-move × size). Users can fine-tune on edit.
-    const move = dir === "long" ? exit - entry : entry - exit;
-    const pnl = +(move * size).toFixed(2);
-    const r = stopLoss && Math.abs(entry - stopLoss) > 0
-      ? +(pnl / Math.abs(entry - stopLoss) / size).toFixed(2)
-      : 0;
+    const symbol = str("symbol");
+    if (!symbol) { setError("Symbol is required."); return; }
+
+    const entry = num("entry");
+    const exit = num("exit", NaN);
+    const size = num("size");
+    if (!entry || !size) { setError("Entry price and size are required."); return; }
+
+    const stopLoss = num("stopLoss", NaN);
+    const takeProfit = num("takeProfit", NaN);
+    const riskPct = num("riskPct", NaN);
+    const manualPnl = num("pnl", NaN);
+    const now = new Date().toISOString();
+
+    const hasExit = !isNaN(exit) && exit !== 0;
+    // Prefer the user-entered P&L. Fall back to estimate (price-move × size).
+    const estPnl = hasExit ? +(((dir === "long" ? exit - entry : entry - exit)) * size).toFixed(2) : 0;
+    const pnl = isNaN(manualPnl) ? estPnl : manualPnl;
+    const riskPerUnit = !isNaN(stopLoss) && Math.abs(entry - stopLoss) > 0 ? Math.abs(entry - stopLoss) * size : 0;
+    const r = riskPerUnit > 0 ? +(pnl / riskPerUnit).toFixed(2) : 0;
 
     startTransition(async () => {
       try {
         await createTrade({
-          symbol: String(data.get("symbol") ?? "").trim() || "UNKNOWN",
+          symbol,
+          assetClass: (str("assetClass") ?? "FOREX") as "FOREX",
           direction: dir === "long" ? "LONG" : "SHORT",
-          entry, exit, stopLoss, takeProfit, size,
-          pnl, rMultiple: r, riskPct: isNaN(riskPct) ? undefined : riskPct,
+          entry,
+          exit: hasExit ? exit : undefined,
+          stopLoss: !isNaN(stopLoss) ? stopLoss : undefined,
+          takeProfit: !isNaN(takeProfit) ? takeProfit : undefined,
+          size,
+          pnl,
+          rMultiple: r,
+          riskPct: !isNaN(riskPct) ? riskPct : undefined,
           strategy,
           emotion,
-          note: String(data.get("note") ?? ""),
-          openedAt: new Date(),
-          closedAt: new Date(),
+          session: SESSIONS[str("session") ?? ""] ?? undefined,
+          note: str("note"),
+          openedAt: now,
+          closedAt: hasExit ? now : undefined,
         });
         setSaved(true);
         setTimeout(() => { setSaved(false); onClose(); f.reset(); }, 900);
       } catch (err) {
         const msg = err instanceof Error ? err.message : "Could not save trade";
-        setError(msg === "UNAUTHORIZED" ? "Please sign in to log a trade." : msg);
+        setError(
+          msg === "UNAUTHORIZED" ? "Please sign in to log a trade."
+          : msg.includes("Invalid") ? "Please check the fields and try again."
+          : msg
+        );
       }
     });
   }
@@ -92,22 +126,38 @@ export function TradeModal({ open, onClose }: { open: boolean; onClose: () => vo
         </div>
 
         <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
-          <div><Label>Entry</Label><Input name="entry" type="number" step="any" required defaultValue="1.0850" /></div>
-          <div><Label>Exit</Label><Input name="exit" type="number" step="any" required defaultValue="1.0920" /></div>
-          <div><Label>Stop loss</Label><Input name="stopLoss" type="number" step="any" defaultValue="1.0820" /></div>
-          <div><Label>Take profit</Label><Input name="takeProfit" type="number" step="any" defaultValue="1.0940" /></div>
+          <div><Label>Entry</Label><Input name="entry" type="number" step="any" required placeholder="0.0000" /></div>
+          <div><Label>Exit <span className="text-faint">(leave blank if open)</span></Label><Input name="exit" type="number" step="any" placeholder="0.0000" /></div>
+          <div><Label>Stop loss</Label><Input name="stopLoss" type="number" step="any" placeholder="0.0000" /></div>
+          <div><Label>Take profit</Label><Input name="takeProfit" type="number" step="any" placeholder="0.0000" /></div>
         </div>
 
-        <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3">
-          <div><Label>Size (lots)</Label><Input name="size" type="number" step="any" required defaultValue="1.50" /></div>
-          <div><Label>Risk %</Label><Input name="riskPct" type="number" step="any" defaultValue="1.0" /></div>
-          <div><Label>Account</Label>
-            <select className="h-10 w-full rounded-[var(--radius-md)] border border-border bg-panel-2 px-3 text-[14px] text-text focus:border-[var(--accent)] focus:outline-none">
-              <option>FTMO 100K</option>
-              <option>Live · IC Markets</option>
-              <option>Blueberry Funded</option>
+        <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
+          <div><Label>Size</Label><Input name="size" type="number" step="any" required placeholder="1.00" /></div>
+          <div><Label>Risk %</Label><Input name="riskPct" type="number" step="any" placeholder="1.0" /></div>
+          <div><Label>Net P&L ($) <span className="text-faint">optional</span></Label><Input name="pnl" type="number" step="any" placeholder="Auto" /></div>
+          <div><Label>Asset</Label>
+            <select name="assetClass" defaultValue="FOREX" className="h-10 w-full rounded-[var(--radius-md)] border border-border bg-panel-2 px-3 text-[13.5px] text-text focus:border-border-strong focus:outline-none">
+              <option value="FOREX">Forex</option>
+              <option value="CRYPTO">Crypto</option>
+              <option value="INDICES">Indices</option>
+              <option value="STOCKS">Stocks</option>
+              <option value="COMMODITIES">Commodities</option>
+              <option value="FUTURES">Futures</option>
+              <option value="OPTIONS">Options</option>
             </select>
           </div>
+        </div>
+
+        <div className="mt-4">
+          <Label>Session <span className="text-faint">optional</span></Label>
+          <select name="session" defaultValue="" className="h-10 w-full rounded-[var(--radius-md)] border border-border bg-panel-2 px-3 text-[13.5px] text-text focus:border-border-strong focus:outline-none">
+            <option value="">—</option>
+            <option value="London">London</option>
+            <option value="New York">New York</option>
+            <option value="Asia">Asia</option>
+            <option value="Sydney">Sydney</option>
+          </select>
         </div>
 
         {/* Strategy chips */}
