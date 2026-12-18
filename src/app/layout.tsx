@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { NavProgress } from "@/components/nav-progress";
+import { DemoBanner } from "@/components/demo-banner";
 
 const sans = DM_Sans({
   subsets: ["latin"],
@@ -32,6 +33,7 @@ export default function RootLayout({
       <body className={`${sans.variable} ${mono.variable} antialiased`}>
         <ThemeProvider>
           <Suspense fallback={null}><NavProgress /></Suspense>
+          <DemoBanner />
           {children}
         </ThemeProvider>
       </body>

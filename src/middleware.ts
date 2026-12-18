@@ -12,6 +12,8 @@ const ADMIN = [/^\/admin/];
 
 export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
+  // In demo mode (no DATABASE_URL) let everyone through so investors can explore.
+  if (!process.env.DATABASE_URL) return NextResponse.next();
   const hasSession = req.cookies.get("adex_session")?.value;
 
   // Admin requires any session; the page itself enforces role via requireAdmin()

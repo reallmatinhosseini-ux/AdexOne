@@ -8,7 +8,9 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
     console.error(error);
   }, [error]);
 
-  const msg = error.message?.startsWith("UPGRADE_REQUIRED")
+  const msg = error.message === "DEMO_MODE"
+    ? "This area needs a database. The live demo is read-only — connect DATABASE_URL to enable it."
+    : error.message?.startsWith("UPGRADE_REQUIRED")
     ? "This feature is only available on a higher plan."
     : error.message === "UNAUTHORIZED"
     ? "Please sign in to continue."

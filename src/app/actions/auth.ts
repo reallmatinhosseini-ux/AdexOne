@@ -3,9 +3,12 @@
 import { z } from "zod";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
+import { env } from "@/lib/env";
 import { createSession, destroySession, hashPassword, verifyPassword, requireUser } from "@/lib/auth";
 
 export type FormState = { ok: boolean; error?: string } | null;
+
+const DEMO_NOTICE = "This is a demo build. Add DATABASE_URL in Vercel → Settings → Environment Variables to enable sign up.";
 
 const RegisterSchema = z.object({
   email: z.string().email("Please enter a valid email."),
@@ -19,6 +22,7 @@ function handleFromEmail(email: string) {
 
 /** REGISTER — real user creation, password hashed with bcrypt, auto-signin. */
 export async function register(_prev: FormState, formData: FormData): Promise<FormState> {
+  if (env.demo) return { ok: false, error: DEMO_NOTICE };
   const parsed = RegisterSchema.safeParse({
     email: formData.get("email"),
     password: formData.get("password"),
@@ -49,6 +53,7 @@ const LoginSchema = z.object({
 
 /** LOGIN — verifies bcrypt hash, rotates session. */
 export async function login(_prev: FormState, formData: FormData): Promise<FormState> {
+  if (env.demo) return { ok: false, error: DEMO_NOTICE };
   const parsed = LoginSchema.safeParse({
     email: formData.get("email"),
     password: formData.get("password"),

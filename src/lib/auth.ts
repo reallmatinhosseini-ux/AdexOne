@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { randomBytes } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { prisma } from "./db";
+import { env } from "./env";
 import type { Role } from "@prisma/client";
 
 /* ============================================================
@@ -44,23 +45,30 @@ export async function createSession(userId: string, meta?: { ip?: string; ua?: s
 
 /** Read the current session (and user) from the cookie. */
 export async function getSession() {
+  // In demo mode there's no DB — pretend nobody is signed in.
+  if (env.demo) return null;
   const jar = await cookies();
   const token = jar.get(COOKIE)?.value;
   if (!token) return null;
-  const session = await prisma.session.findUnique({
-    where: { token },
-    include: { user: true },
-  });
-  if (!session) return null;
-  if (session.expiresAt < new Date()) {
-    await prisma.session.delete({ where: { id: session.id } }).catch(() => {});
+  try {
+    const session = await prisma.session.findUnique({
+      where: { token },
+      include: { user: true },
+    });
+    if (!session) return null;
+    if (session.expiresAt < new Date()) {
+      await prisma.session.delete({ where: { id: session.id } }).catch(() => {});
+      return null;
+    }
+    return session;
+  } catch {
     return null;
   }
-  return session;
 }
 
 /** Guard. Throws when unauthenticated. */
 export async function requireUser() {
+  if (env.demo) throw new Error("DEMO_MODE");
   const s = await getSession();
   if (!s) throw new Error("UNAUTHORIZED");
   return s.user;
@@ -68,6 +76,7 @@ export async function requireUser() {
 
 /** Guard for admin-only routes. */
 export async function requireAdmin() {
+  if (env.demo) throw new Error("DEMO_MODE");
   const u = await requireUser();
   if (u.role !== ("ADMIN" as Role)) throw new Error("FORBIDDEN");
   return u;
