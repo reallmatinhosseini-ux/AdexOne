@@ -4,8 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",
-    "build": "prisma generate && prisma migrate deploy && next build --webpack",
+    "build": "next build --webpack",
     "postinstall": "prisma generate",
+    "db:migrate": "prisma migrate deploy",
     "start": "next start",
     "lint": "eslint"
   },
