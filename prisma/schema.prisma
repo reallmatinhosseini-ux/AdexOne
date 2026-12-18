@@ -2,7 +2,8 @@
 // Postgres via Prisma. Add DATABASE_URL to .env and run `npx prisma migrate dev`.
 
 generator client {
-  provider = "prisma-client-js"
+  provider        = "prisma-client-js"
+  previewFeatures = ["driverAdapters"]
 }
 
 datasource db {

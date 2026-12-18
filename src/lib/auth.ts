@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { randomBytes } from "node:crypto";
 import bcrypt from "bcryptjs";
@@ -43,9 +44,10 @@ export async function createSession(userId: string, meta?: { ip?: string; ua?: s
   });
 }
 
-/** Read the current session (and user) from the cookie. */
-export async function getSession() {
-  // In demo mode there's no DB — pretend nobody is signed in.
+/** Read the current session (and user) from the cookie.
+ *  Memoized per-request via React's cache() so calling it from the layout,
+ *  middleware tap, and page handler only hits the DB once. */
+export const getSession = cache(async () => {
   if (env.demo) return null;
   const jar = await cookies();
   const token = jar.get(COOKIE)?.value;
@@ -64,7 +66,7 @@ export async function getSession() {
   } catch {
     return null;
   }
-}
+});
 
 /** Guard. Throws when unauthenticated. */
 export async function requireUser() {
