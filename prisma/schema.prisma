@@ -82,6 +82,7 @@ model User {
   auditLogs          AuditLog[]
   giftsReceived      GiftedAccess[]       @relation("GiftRecipient")
   giftsGranted       GiftedAccess[]       @relation("GiftGranter")
+  backtestSessions   BacktestSession[]
 
   @@index([handle])
   @@index([createdAt])
@@ -143,6 +144,7 @@ model TradingAccount {
   userId         String
   user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   broker         String
+  server         String?
   platform       TradingPlatform
   login          String
   kind           AccountKind     @default(LIVE)
@@ -155,6 +157,11 @@ model TradingAccount {
   visibility     Visibility      @default(PRIVATE)
   lastSyncAt     DateTime?
   openPositions  Int             @default(0)
+
+  /** Secret bearer token the MT5 Expert Advisor posts with. 32+ random bytes, rotatable. */
+  syncToken      String?         @unique
+  syncTokenAt    DateTime?
+
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
 
@@ -221,12 +228,29 @@ model Trade {
   rating        Int?             @db.SmallInt
   note          String?
   chartUrl      String?
+
+  /** Source of this trade row — manual entry vs MT5 EA sync. Only MT5_SYNC
+   *  trades contribute to the user's "verified" statistics and badge. */
+  source        TradeSource      @default(MANUAL)
+  /** MT5 deal / position id when source == MT5_SYNC — used for dedupe. */
+  externalId    String?
+
   createdAt     DateTime         @default(now())
   updatedAt     DateTime         @updatedAt
 
   @@index([userId, closedAt])
   @@index([userId, status])
+  @@index([userId, source])
   @@index([accountId])
+  @@unique([accountId, externalId])
+}
+
+enum TradeSource {
+  MANUAL
+  MT5_IMPORT    // one-off HTML/CSV upload — NOT verified
+  MT5_SYNC      // live sync from our MT5 EA — verified
+  CTRADER_SYNC
+  BINANCE_SYNC
 }
 
 /* ============ Social / Community ============ */
@@ -604,6 +628,55 @@ model GiftedAccess {
 
   @@index([userId, status])
   @@index([status, expiresAt])
+}
+
+/* ============ Backtesting ============
+   Separate from live Trade on purpose — backtest results shouldn't contaminate
+   verified performance stats. A user can run many sessions in parallel. */
+
+enum BacktestStatus {
+  ACTIVE
+  PAUSED
+  ARCHIVED
+}
+
+model BacktestSession {
+  id          String          @id @default(cuid())
+  userId      String
+  user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name        String
+  strategy    String?
+  market      String?          // e.g. Forex / Crypto / Indices
+  startingBalance Float        @default(10000)
+  challengeStart  DateTime?    // for the 15-day Christmas challenge
+  challengeDays   Int?         // null = freeform, 15 = Christmas challenge
+  status      BacktestStatus   @default(ACTIVE)
+  notes       String?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  trades      BacktestTrade[]
+
+  @@index([userId, status])
+}
+
+model BacktestTrade {
+  id          String           @id @default(cuid())
+  sessionId   String
+  session     BacktestSession  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  symbol      String
+  direction   TradeDirection
+  entry       Float
+  exit        Float
+  size        Float            @default(1)
+  rMultiple   Float            @default(0)
+  pnl         Float            @default(0)
+  takenAt     DateTime         @default(now())
+  setup       String?
+  note        String?
+  createdAt   DateTime         @default(now())
+
+  @@index([sessionId, takenAt])
 }
 
 /* ============ Admin ============ */

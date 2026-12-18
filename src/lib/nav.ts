@@ -7,6 +7,8 @@ import {
   UserRound,
   Settings,
   Compass,
+  FlaskConical,
+  Trophy,
   type LucideIcon,
 } from "lucide-react";
 
@@ -32,13 +34,17 @@ export const navSections: NavSection[] = [
     items: [
       { label: "Journal", href: "/journal", icon: NotebookPen },
       { label: "Analytics", href: "/analytics", icon: ChartNoAxesCombined },
+      { label: "Backtesting", href: "/backtesting", icon: FlaskConical, badge: "NEW" },
       { label: "AI Intelligence", href: "/ai", icon: Sparkles },
       { label: "Accounts", href: "/accounts", icon: Wallet },
     ],
   },
   {
     title: "Social",
-    items: [{ label: "Discover", href: "/discover", icon: Compass }],
+    items: [
+      { label: "Discover", href: "/discover", icon: Compass },
+      { label: "Leaderboards", href: "/leaderboards", icon: Trophy },
+    ],
   },
   {
     title: "Account",

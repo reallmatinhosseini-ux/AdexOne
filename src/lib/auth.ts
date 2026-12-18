@@ -68,19 +68,29 @@ export const getSession = cache(async () => {
   }
 });
 
-/** Guard. Throws when unauthenticated. */
+/** Guard. Clears any stale session cookie, then redirects to /login so the
+ *  middleware's "signed-in? go to /dashboard" rule won't bounce us back.
+ *  (A stale cookie whose Session row was deleted is the classic infinite-
+ *  redirect trap.) */
 export async function requireUser() {
   if (env.demo) throw new Error("DEMO_MODE");
   const s = await getSession();
-  if (!s) throw new Error("UNAUTHORIZED");
-  return s.user;
+  if (!s) {
+    const jar = await cookies();
+    if (jar.get(COOKIE)) jar.delete(COOKIE);
+    const { redirect } = await import("next/navigation");
+    redirect("/login");
+  }
+  return s!.user;
 }
 
-/** Guard for admin-only routes. */
 export async function requireAdmin() {
   if (env.demo) throw new Error("DEMO_MODE");
   const u = await requireUser();
-  if (u.role !== ("ADMIN" as Role)) throw new Error("FORBIDDEN");
+  if (u.role !== ("ADMIN" as Role)) {
+    const { redirect } = await import("next/navigation");
+    redirect("/dashboard");
+  }
   return u;
 }
 
