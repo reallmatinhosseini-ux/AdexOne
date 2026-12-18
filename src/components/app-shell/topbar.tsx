@@ -1,8 +1,8 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Search, Bell, Plus, Command, Compass } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { TradeModal } from "@/components/trade-modal";
@@ -24,9 +24,22 @@ const TITLES: Record<string, { title: string; sub: string }> = {
 
 export function Topbar({ viewer }: { viewer: Viewer }) {
   const pathname = usePathname();
+  const router = useRouter();
   const [tradeOpen, setTradeOpen] = useState(false);
   const base = "/" + (pathname.split("/")[1] || "dashboard");
   const meta = TITLES[base] ?? { title: "Adex ONE", sub: "" };
+
+  // ⌘K / Ctrl+K → trader search (Discover)
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        router.push("/discover");
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [router]);
 
   return (
     <>
@@ -37,10 +50,13 @@ export function Topbar({ viewer }: { viewer: Viewer }) {
             <p className="hidden truncate text-[12px] text-muted sm:block">{meta.sub}</p>
           </div>
 
-          {/* Search */}
-          <button className="group ml-auto hidden h-9.5 items-center gap-2.5 rounded-[var(--radius-md)] border border-border bg-panel-2 px-3 text-muted transition hover:border-border-strong md:flex md:w-64 lg:w-80">
+          {/* Search → trader discovery */}
+          <button
+            onClick={() => router.push("/discover")}
+            className="group ml-auto hidden h-9.5 items-center gap-2.5 rounded-[var(--radius-md)] border border-border bg-panel-2 px-3 text-muted transition hover:border-border-strong md:flex md:w-64 lg:w-80"
+          >
             <Search size={15.5} />
-            <span className="text-[13px]">Search trades, traders…</span>
+            <span className="text-[13px]">Search traders…</span>
             <span className="ml-auto flex items-center gap-0.5 rounded border border-border bg-panel-3 px-1.5 py-0.5 text-[10.5px] font-medium">
               <Command size={10} />K
             </span>
@@ -62,7 +78,7 @@ export function Topbar({ viewer }: { viewer: Viewer }) {
 
             <span data-tour="theme"><ThemeToggle /></span>
 
-            <Link href="/u/ethan_reynolds" className="ml-0.5" title="Your profile">
+            <Link href={`/u/${viewer.handle}`} className="ml-0.5" title="Your profile">
               <Avatar name={viewer.name} src={viewer.avatarUrl ?? undefined} size={36} />
             </Link>
           </div>
