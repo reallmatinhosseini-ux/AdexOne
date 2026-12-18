@@ -36,22 +36,29 @@ export default async function LeaderboardsPage() {
   await requireUser();
 
   const cutoff = new Date(Date.now() - 30 * 86_400_000);
-  const users = await prisma.user.findMany({
-    where: { visibility: "PUBLIC" },
-    select: {
-      id: true, handle: true, name: true, avatarUrl: true, country: true,
-      accounts: {
-        where: { verified: true, platform: "MT5", lastSyncAt: { gte: cutoff } },
-        select: { id: true },
-        take: 1,
+  let users: Array<{
+    id: string; handle: string; name: string; avatarUrl: string | null; country: string | null;
+    accounts: Array<{ id: string }>;
+    trades: Array<{ pnl: number; rMultiple: number; status: string }>;
+  }> = [];
+  try {
+    users = await prisma.user.findMany({
+      where: { visibility: "PUBLIC" },
+      select: {
+        id: true, handle: true, name: true, avatarUrl: true, country: true,
+        accounts: {
+          where: { verified: true, platform: "MT5", lastSyncAt: { gte: cutoff } },
+          select: { id: true },
+          take: 1,
+        },
+        trades: {
+          where: { status: { not: "OPEN" } },
+          select: { pnl: true, rMultiple: true, status: true },
+        },
       },
-      trades: {
-        where: { status: { not: "OPEN" } },
-        select: { pnl: true, rMultiple: true, status: true },
-      },
-    },
-    take: 500,
-  });
+      take: 500,
+    }) as never;
+  } catch { users = []; }
 
   const rows: LbRow[] = users
     .map((u) => {

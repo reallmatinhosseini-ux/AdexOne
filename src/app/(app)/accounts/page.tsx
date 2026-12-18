@@ -22,11 +22,14 @@ const platformLabel: Record<string, string> = {
 
 export default async function AccountsPage() {
   const user = await requireUser();
-  const accounts = await prisma.tradingAccount.findMany({
-    where: { userId: user.id },
-    orderBy: { createdAt: "asc" },
-    include: { _count: { select: { trades: true } } },
-  });
+  let accounts: Array<Awaited<ReturnType<typeof prisma.tradingAccount.findMany>>[number] & { _count: { trades: number } }> = [];
+  try {
+    accounts = await prisma.tradingAccount.findMany({
+      where: { userId: user.id },
+      orderBy: { createdAt: "asc" },
+      include: { _count: { select: { trades: true } } },
+    }) as never;
+  } catch { accounts = []; }
 
   const totalBalance = accounts.reduce((s, a) => s + a.balance, 0);
   const totalEquity = accounts.reduce((s, a) => s + a.equity, 0);

@@ -10,15 +10,24 @@ import { prisma } from "@/lib/db";
  */
 export async function Mt5PromoBanner() {
   const user = await requireUser();
-  const mt5 = await prisma.tradingAccount.findFirst({
-    where: { userId: user.id, platform: "MT5" },
-    orderBy: { updatedAt: "desc" },
-  });
+  // Fail-soft: if the migration hasn't added the new columns yet, show the
+  // promo state rather than crashing the whole Journal page.
+  let mt5: { id: string; broker: string; verified: boolean; lastSyncAt: Date | null } | null = null;
+  try {
+    mt5 = await prisma.tradingAccount.findFirst({
+      where: { userId: user.id, platform: "MT5" },
+      orderBy: { updatedAt: "desc" },
+      select: { id: true, broker: true, verified: true, lastSyncAt: true },
+    });
+  } catch { mt5 = null; }
 
   const fresh = mt5?.verified && mt5.lastSyncAt && Date.now() - mt5.lastSyncAt.getTime() < 30 * 86_400_000;
 
   if (fresh && mt5) {
-    const syncedCount = await prisma.trade.count({ where: { userId: user.id, source: "MT5_SYNC" } });
+    let syncedCount = 0;
+    try {
+      syncedCount = await prisma.trade.count({ where: { userId: user.id, source: "MT5_SYNC" } });
+    } catch { syncedCount = 0; }
     return (
       <Card className="flex flex-wrap items-center gap-4 border-[var(--positive)]/40 bg-[var(--positive-soft)] p-4">
         <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[var(--positive)] text-[var(--positive-fg,white)]">

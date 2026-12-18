@@ -11,10 +11,23 @@ export const metadata = { title: "MT5 Connector · Adex ONE" };
 
 export default async function Mt5Page() {
   const user = await requireUser();
-  const accounts = await prisma.tradingAccount.findMany({
-    where: { userId: user.id, platform: "MT5" },
-    orderBy: { createdAt: "desc" },
-  });
+  // Fail-soft on missing columns so the page always renders; user can still
+  // install the EA, migration can be applied after.
+  let accounts: Array<{
+    id: string; broker: string; server: string | null; login: string;
+    status: string; verified: boolean; balance: number; currency: string;
+    lastSyncAt: Date | null; syncToken: string | null;
+  }> = [];
+  try {
+    accounts = await prisma.tradingAccount.findMany({
+      where: { userId: user.id, platform: "MT5" },
+      orderBy: { createdAt: "desc" },
+      select: {
+        id: true, broker: true, server: true, login: true, status: true,
+        verified: true, balance: true, currency: true, lastSyncAt: true, syncToken: true,
+      },
+    }) as never;
+  } catch { accounts = []; }
 
   const anyVerified = accounts.some((a) => a.verified);
 
