@@ -27,6 +27,7 @@ type Row = {
   session: "LONDON" | "NEW_YORK" | "ASIA" | "SYDNEY" | null;
   emotion: string | null;
   note: string | null;
+  chartUrl: string | null;
 };
 
 export function JournalTable({ trades }: { trades: Row[] }) {
@@ -128,6 +129,7 @@ function toInitial(t: Row): TradeInitial {
     session: t.session,
     emotion: t.emotion,
     note: t.note,
+    chartUrl: t.chartUrl,
   };
 }
 

@@ -20,7 +20,7 @@ export default async function JournalPage() {
       id: true, symbol: true, assetClass: true, setup: true, direction: true,
       strategy: true, entry: true, exit: true, stopLoss: true, takeProfit: true,
       size: true, rMultiple: true, pnl: true, riskPct: true, rating: true,
-      closedAt: true, session: true, emotion: true, note: true, status: true,
+      closedAt: true, session: true, emotion: true, note: true, status: true, chartUrl: true,
     },
   });
   const closed = trades.filter((t) => t.status !== "OPEN");

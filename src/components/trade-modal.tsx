@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
-import { Check, TrendingUp, TrendingDown, Loader2, AlertCircle, Trash2 } from "lucide-react";
+import { Check, TrendingUp, TrendingDown, Loader2, AlertCircle, Trash2, ImagePlus, X } from "lucide-react";
 import { Modal, ModalHeader } from "@/components/ui/modal";
 import { Button, Input, Label, Segmented } from "@/components/ui";
 import { cn } from "@/lib/utils";
@@ -30,7 +30,36 @@ export type TradeInitial = {
   session: "LONDON" | "NEW_YORK" | "ASIA" | "SYDNEY" | null;
   emotion: string | null;
   note: string | null;
+  chartUrl?: string | null;
 };
+
+/** Resize an image file to a compact JPEG data URL so it stores inline without external storage. */
+function fileToResizedDataUrl(file: File, maxDim = 1100, quality = 0.7): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        let { width, height } = img;
+        if (width > maxDim || height > maxDim) {
+          const scale = maxDim / Math.max(width, height);
+          width = Math.round(width * scale);
+          height = Math.round(height * scale);
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = width; canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return reject(new Error("Canvas unsupported"));
+        ctx.drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL("image/jpeg", quality));
+      };
+      img.onerror = () => reject(new Error("Invalid image"));
+      img.src = reader.result as string;
+    };
+    reader.onerror = () => reject(new Error("Could not read file"));
+    reader.readAsDataURL(file);
+  });
+}
 
 export function TradeModal({
   open,
@@ -50,16 +79,35 @@ export function TradeModal({
   const [pending, startTransition] = useTransition();
   const [deleting, startDelete] = useTransition();
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [chartUrl, setChartUrl] = useState<string | null>(initial?.chartUrl ?? null);
+  const [uploading, setUploading] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
 
   // Re-sync state when `initial` changes (e.g. opening modal for another trade).
   useEffect(() => {
     setDir(initial?.direction === "SHORT" ? "short" : "long");
     setStrategy(initial?.strategy ?? STRATEGIES[0]);
     setEmotion(initial?.emotion ?? "Calm");
+    setChartUrl(initial?.chartUrl ?? null);
     setError(null);
     setConfirmDelete(false);
   }, [initial]);
+
+  async function onPickImage(file: File | null) {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) { setError("Please choose an image file."); return; }
+    if (file.size > 15 * 1024 * 1024) { setError("Image too large (max 15 MB)."); return; }
+    setError(null);
+    setUploading(true);
+    try {
+      setChartUrl(await fileToResizedDataUrl(file));
+    } catch {
+      setError("Could not process that image.");
+    } finally {
+      setUploading(false);
+    }
+  }
 
   function num(name: string, fallback = 0): number {
     const f = formRef.current;
@@ -115,6 +163,7 @@ export function TradeModal({
       emotion,
       session: SESSIONS[str("session") ?? ""] ?? undefined,
       note: str("note"),
+      chartUrl: chartUrl ?? undefined,
       openedAt: isEdit ? undefined : now,
       closedAt: hasExit ? now : undefined,
     };
@@ -226,6 +275,28 @@ export function TradeModal({
           <Label>Trade notes & review</Label>
           <textarea name="note" rows={3} defaultValue={initial?.note ?? ""} placeholder="What was the setup? What did you do well? What would you change?"
             className="w-full resize-none rounded-[var(--radius-md)] border border-border bg-panel-2 px-3.5 py-2.5 text-[13.5px] text-text placeholder:text-faint focus:border-[var(--accent)] focus:outline-none" />
+        </div>
+
+        {/* Position / chart screenshot */}
+        <div className="mt-5">
+          <Label>Position screenshot</Label>
+          <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => onPickImage(e.target.files?.[0] ?? null)} />
+          {chartUrl ? (
+            <div className="relative overflow-hidden rounded-[var(--radius-md)] border border-border">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={chartUrl} alt="Position screenshot" className="max-h-72 w-full object-contain bg-panel-2" />
+              <button type="button" onClick={() => { setChartUrl(null); if (fileRef.current) fileRef.current.value = ""; }}
+                className="absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-full bg-black/60 text-white backdrop-blur transition hover:bg-black/80">
+                <X size={15} />
+              </button>
+            </div>
+          ) : (
+            <button type="button" onClick={() => fileRef.current?.click()} disabled={uploading}
+              className="flex w-full flex-col items-center justify-center gap-2 rounded-[var(--radius-md)] border border-dashed border-border-strong bg-panel-2 py-7 text-muted transition hover:border-[var(--accent)] hover:text-text">
+              {uploading ? <><Loader2 size={20} className="animate-spin" /> <span className="text-[13px]">Processing…</span></>
+                : <><ImagePlus size={22} /> <span className="text-[13px] font-medium">Upload a chart / position screenshot</span><span className="text-[11.5px] text-faint">PNG or JPG · auto-compressed</span></>}
+            </button>
+          )}
         </div>
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">

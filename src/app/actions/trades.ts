@@ -25,6 +25,7 @@ const TradeSchema = z.object({
   emotion: z.string().optional(),
   rating: z.coerce.number().min(1).max(5).optional(),
   note: z.string().max(4000).optional(),
+  chartUrl: z.string().max(3_000_000).optional(), // data URL or https link to the position screenshot
   openedAt: z.coerce.date(),
   closedAt: z.coerce.date().optional(),
   accountId: z.string().optional(),
