@@ -4,7 +4,7 @@ import { Card, Button, Badge } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { VerifiedBadge } from "@/components/verified-badge";
-import { ConnectActions } from "./connect-actions";
+import { NewConnectionButton, ConnectionRowActions, TokenReveal } from "./connect-actions";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "MT5 Connector · Adex ONE" };
@@ -153,7 +153,7 @@ export default async function Mt5Page() {
       {/* Connections */}
       <div className="flex items-center justify-between">
         <h2 className="text-[16px] font-semibold text-text">Your connections</h2>
-        <ConnectActions.NewButton />
+        <NewConnectionButton />
       </div>
 
       {accounts.length === 0 ? (
@@ -225,11 +225,11 @@ function ConnectionRow({ account }: { account: {
             {account.lastSyncAt && <span>· last {new Date(account.lastSyncAt).toLocaleString()}</span>}
           </div>
         </div>
-        <ConnectActions.Row id={account.id} token={account.syncToken ?? ""} />
+        <ConnectionRowActions id={account.id} />
       </div>
 
       {account.syncToken && (
-        <ConnectActions.TokenReveal token={account.syncToken} id={account.id} />
+        <TokenReveal token={account.syncToken} />
       )}
     </Card>
   );
