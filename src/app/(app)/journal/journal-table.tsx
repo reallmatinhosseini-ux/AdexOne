@@ -127,6 +127,8 @@ function toInitial(t: Row): TradeInitial {
     riskPct: t.riskPct,
     strategy: t.strategy,
     session: t.session,
+    setup: t.setup,
+    rating: t.rating,
     emotion: t.emotion,
     note: t.note,
     chartUrl: t.chartUrl,

@@ -37,6 +37,16 @@ export async function updateProfile(_prev: ProfileResult, formData: FormData): P
   if (country !== undefined) data.country = country;
   if (title !== undefined) data.title = title;
 
+  // Social links — store the handle/path, strip @ and full URLs for consistency.
+  const tg = clean(formData.get("telegram"), 120);
+  const ig = clean(formData.get("instagram"), 120);
+  if (formData.has("telegram")) data.telegram = (tg ?? "").replace(/^@/, "").replace(/^https?:\/\/(t\.me\/)?/i, "") || "";
+  if (formData.has("instagram")) data.instagram = (ig ?? "").replace(/^@/, "").replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/\/$/, "") || "";
+
+  // Images (data URLs produced client-side). Empty string clears them.
+  if (formData.has("avatarUrl")) data.avatarUrl = clean(formData.get("avatarUrl"), 3_000_000) ?? "";
+  if (formData.has("coverUrl")) data.coverUrl = clean(formData.get("coverUrl"), 3_000_000) ?? "";
+
   if (handleRaw !== undefined && handleRaw !== user.handle) {
     if (!/^[a-z0-9_]{2,30}$/i.test(handleRaw)) {
       return { ok: false, error: "Handle can only use letters, numbers and underscores (2–30 chars)." };

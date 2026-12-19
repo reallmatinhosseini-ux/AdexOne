@@ -54,7 +54,7 @@ export default async function SettingsPage() {
         <Card id="profile" className="p-6">
           <h2 className="text-[16px] font-semibold tracking-tight text-text">Profile</h2>
           <p className="mt-0.5 text-[12.5px] text-muted">Your public identity. Only fields you choose are shared publicly.</p>
-          <ProfileForm viewer={{ name: user.name, handle: user.handle, country: user.country, title: user.title, bio: user.bio }} />
+          <ProfileForm viewer={{ name: user.name, handle: user.handle, country: user.country, title: user.title, bio: user.bio, avatarUrl: user.avatarUrl, coverUrl: user.coverUrl, telegram: user.telegram, instagram: user.instagram }} />
         </Card>
 
         {/* Privacy */}

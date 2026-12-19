@@ -75,6 +75,28 @@ export async function setUserRole(userId: string, role: "USER" | "ADMIN") {
   revalidatePath("/admin/users");
 }
 
+/** Admin: assign/edit/revoke recognition badges + VIP/featured status. */
+export async function setUserBadges(input: {
+  userId: string;
+  verifiedBadge?: boolean;
+  featured?: boolean;
+  badgeLabel?: string | null;
+  badgeStyle?: string | null;
+}) {
+  const admin = await requireAdmin();
+  const data: Record<string, unknown> = {};
+  if (input.verifiedBadge !== undefined) data.verifiedBadge = input.verifiedBadge;
+  if (input.featured !== undefined) data.featured = input.featured;
+  if (input.badgeLabel !== undefined) data.badgeLabel = input.badgeLabel?.trim() || null;
+  if (input.badgeStyle !== undefined) data.badgeStyle = input.badgeStyle || null;
+  await prisma.user.update({ where: { id: input.userId }, data });
+  await prisma.auditLog.create({
+    data: { actorId: admin.id, action: "USER_BADGE_UPDATE", target: input.userId, meta: input as object },
+  }).catch(() => {});
+  revalidatePath("/admin/users");
+  revalidatePath("/discover");
+}
+
 /** Admin: permanently delete a user and all their data (cascades). */
 export async function deleteUser(userId: string) {
   const admin = await requireAdmin();

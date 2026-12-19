@@ -44,12 +44,21 @@ model User {
   name               String
   handle             String    @unique
   avatarUrl          String?
+  coverUrl           String?
   bio                String?
   country            String?
   title              String?
   experience         String?
+  telegram           String?
+  instagram          String?
   role               Role      @default(USER)
-  visibility         Visibility @default(PRIVATE)
+  visibility         Visibility @default(PUBLIC)
+
+  /* Admin-assigned recognition */
+  verifiedBadge      Boolean   @default(false)   // admin "verified" tick (separate from MT5-verified)
+  featured           Boolean   @default(false)   // VIP / featured member
+  badgeLabel         String?                     // custom exclusive badge text
+  badgeStyle         String?                     // "gold" | "violet" | "info" | "positive"
   shareWinRate       Boolean   @default(false)
   shareReturn        Boolean   @default(false)
   sharePnl           Boolean   @default(false)

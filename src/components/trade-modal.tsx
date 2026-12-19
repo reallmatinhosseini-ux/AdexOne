@@ -1,13 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
-import { Check, TrendingUp, TrendingDown, Loader2, AlertCircle, Trash2, ImagePlus, X } from "lucide-react";
+import { Check, TrendingUp, TrendingDown, Loader2, AlertCircle, Trash2, ImagePlus, X, Star } from "lucide-react";
 import { Modal, ModalHeader } from "@/components/ui/modal";
 import { Button, Input, Label, Segmented } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { createTrade, updateTrade, deleteTrade } from "@/app/actions/trades";
 
-const STRATEGIES = ["ICT Silver Bullet", "Breakout", "Trend Continuation", "Mean Reversion", "Order Block", "Liquidity Sweep"];
 const EMOTIONS = ["Calm", "Confident", "Disciplined", "Anxious", "FOMO", "Revenge"];
 const SESSIONS: Record<string, "LONDON" | "NEW_YORK" | "ASIA" | "SYDNEY"> = {
   "London": "LONDON", "New York": "NEW_YORK", "Asia": "ASIA", "Sydney": "SYDNEY",
@@ -27,6 +26,8 @@ export type TradeInitial = {
   pnl: number;
   riskPct: number | null;
   strategy: string | null;
+  setup: string | null;
+  rating: number | null;
   session: "LONDON" | "NEW_YORK" | "ASIA" | "SYDNEY" | null;
   emotion: string | null;
   note: string | null;
@@ -72,8 +73,8 @@ export function TradeModal({
 }) {
   const isEdit = !!initial;
   const [dir, setDir] = useState<"long" | "short">(initial?.direction === "SHORT" ? "short" : "long");
-  const [strategy, setStrategy] = useState(initial?.strategy ?? STRATEGIES[0]);
   const [emotion, setEmotion] = useState(initial?.emotion ?? "Calm");
+  const [rating, setRating] = useState(initial?.rating ?? 0);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -87,8 +88,8 @@ export function TradeModal({
   // Re-sync state when `initial` changes (e.g. opening modal for another trade).
   useEffect(() => {
     setDir(initial?.direction === "SHORT" ? "short" : "long");
-    setStrategy(initial?.strategy ?? STRATEGIES[0]);
     setEmotion(initial?.emotion ?? "Calm");
+    setRating(initial?.rating ?? 0);
     setChartUrl(initial?.chartUrl ?? null);
     setError(null);
     setConfirmDelete(false);
@@ -159,7 +160,9 @@ export function TradeModal({
       pnl,
       rMultiple: r,
       riskPct: !isNaN(riskPct) ? riskPct : undefined,
-      strategy,
+      strategy: str("strategy"),
+      setup: str("setup"),
+      rating: rating > 0 ? rating : undefined,
       emotion,
       session: SESSIONS[str("session") ?? ""] ?? undefined,
       note: str("note"),
@@ -255,14 +258,21 @@ export function TradeModal({
           </select>
         </div>
 
-        <div className="mt-5">
-          <Label>Strategy</Label>
-          <div className="flex flex-wrap gap-2">
-            {STRATEGIES.map((s) => (
-              <button key={s} type="button" onClick={() => setStrategy(s)} className={cn("rounded-full border px-3 py-1.5 text-[12.5px] font-medium transition", strategy === s ? "border-transparent bg-accent-soft text-accent" : "border-border text-muted hover:text-text")}>
-                {s}
+        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
+          <div><Label>Strategy</Label><Input name="strategy" defaultValue={initial?.strategy ?? ""} placeholder="e.g. ICT Silver Bullet" /></div>
+          <div><Label>Setup</Label><Input name="setup" defaultValue={initial?.setup ?? ""} placeholder="e.g. FVG + Order Block" /></div>
+        </div>
+
+        {/* Rating */}
+        <div className="mt-4">
+          <Label>Trade grade</Label>
+          <div className="flex items-center gap-1.5">
+            {[1, 2, 3, 4, 5].map((n) => (
+              <button key={n} type="button" onClick={() => setRating(rating === n ? 0 : n)} className="p-0.5" aria-label={`${n} stars`}>
+                <Star size={22} className={n <= rating ? "fill-[var(--warning)] text-[var(--warning)]" : "text-border-strong"} />
               </button>
             ))}
+            {rating > 0 && <span className="ml-1 text-[12px] text-muted">{rating}/5</span>}
           </div>
         </div>
 
