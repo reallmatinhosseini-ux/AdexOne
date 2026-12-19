@@ -44,9 +44,9 @@ export function Topbar({ viewer }: { viewer: Viewer }) {
   return (
     <>
       <header className="glass sticky top-0 z-20 border-b border-border">
-        <div className="flex h-16 items-center gap-4 px-5 lg:px-7">
+        <div className="flex h-14 items-center gap-2 px-4 sm:h-16 sm:gap-4 sm:px-5 lg:px-7">
           <div className="min-w-0">
-            <h1 className="truncate text-[17px] font-semibold tracking-tight text-text">{meta.title}</h1>
+            <h1 className="truncate text-[15px] font-semibold tracking-tight text-text sm:text-[17px]">{meta.title}</h1>
             <p className="hidden truncate text-[12px] text-muted sm:block">{meta.sub}</p>
           </div>
 

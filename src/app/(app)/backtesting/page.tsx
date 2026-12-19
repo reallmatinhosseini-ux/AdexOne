@@ -125,7 +125,7 @@ function SessionCard({ s }: { s: RawSession }) {
             </div>
           </div>
         </div>
-        <div className="mt-4 grid grid-cols-4 gap-3">
+        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
           <Metric k="Win rate" v={stats.total ? formatPercent(stats.winRate / 100) : "—"} />
           <Metric k="P&L" v={stats.total ? formatCurrency(stats.totalPnl, { sign: true }) : "—"} tone={stats.totalPnl >= 0 ? "pos" : "neg"} />
           <Metric k="PF" v={stats.total ? (stats.profitFactor === Infinity ? "∞" : stats.profitFactor.toFixed(2)) : "—"} />

@@ -45,7 +45,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <div className="relative flex min-w-0 flex-1 flex-col">
         <div className="aura h-[360px] w-[520px] bg-white/[0.025]" style={{ top: -160, right: 40 }} />
         <Topbar viewer={viewer} />
-        <main className="relative z-[1] flex-1 px-5 pt-5 pb-24 md:pb-10 lg:px-7">
+        <main className="relative z-[1] flex-1 overflow-x-hidden px-4 pt-4 pb-24 sm:px-5 sm:pt-5 md:pb-10 lg:px-7">
           <div className="mx-auto w-full max-w-[1420px]">
             <PageTransition>{children}</PageTransition>
           </div>
