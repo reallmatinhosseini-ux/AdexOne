@@ -1,13 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
-  MapPin, Calendar, Award, Users, Lock, TrendingUp, TrendingDown, Target,
+  MapPin, Calendar, Award, Lock, TrendingUp, TrendingDown, Target, Send, AtSign,
 } from "lucide-react";
 import { Card, CardHeader, Button, Badge, Avatar } from "@/components/ui";
 import { EquityChart } from "@/components/charts";
 import { requireUser } from "@/lib/auth";
 import { getPublicProfile } from "@/lib/user-data";
-import { formatCurrency, formatPercent, formatR, cn } from "@/lib/utils";
+import { isVerifiedTrader } from "@/lib/verified";
+import { ProfileBadges } from "@/components/profile-badges";
+import { formatCurrency, formatR, cn } from "@/lib/utils";
 import { FollowButton } from "./follow-button";
 
 export async function generateMetadata({ params }: { params: Promise<{ handle: string }> }) {
@@ -22,34 +24,37 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
   if (!data) notFound();
 
   const { target, isOwner, locked, counts } = data;
+  const mt5Verified = await isVerifiedTrader(target.id);
+  const featured = target.featured;
 
   return (
     <div className="mx-auto max-w-4xl space-y-5">
-      <Card className="overflow-hidden">
-        <div className="relative h-32 bg-gradient-to-br from-panel-3 to-panel-2">
-          <div className="grid-bg absolute inset-0 opacity-25" />
+      <Card className={cn("overflow-hidden", featured && "border-[var(--warning)]/40")}>
+        {/* Cover */}
+        <div className="relative h-28 bg-gradient-to-br from-panel-3 to-panel-2 sm:h-40">
+          {target.coverUrl
+            ? <img src={target.coverUrl} alt="" className="h-full w-full object-cover" />
+            : <div className="grid-bg absolute inset-0 opacity-25" />}
         </div>
-        <div className="px-5 pb-5 sm:px-6">
+        <div className="px-4 pb-5 sm:px-6">
           <div className="-mt-12 flex flex-wrap items-end justify-between gap-4">
             <div className="flex items-end gap-4">
               <div className="rounded-full border-4 border-panel">
-                <Avatar name={target.name} size={96} />
+                {target.avatarUrl
+                  ? <img src={target.avatarUrl} alt={target.name} className="h-20 w-20 rounded-full object-cover sm:h-24 sm:w-24" />
+                  : <Avatar name={target.name} size={96} />}
               </div>
               <div className="pb-1">
-                <div className="flex items-center gap-2 text-[22px] font-semibold tracking-tight text-text">
+                <div className="flex flex-wrap items-center gap-2 text-[20px] font-semibold tracking-tight text-text sm:text-[22px]">
                   {target.name}
+                  <ProfileBadges data={{ mt5Verified, verifiedBadge: target.verifiedBadge, featured: target.featured, badgeLabel: target.badgeLabel, badgeStyle: target.badgeStyle }} />
                 </div>
-                <div className="flex items-center gap-2 text-[13px] text-muted">
-                  @{target.handle}
-                  <Badge tone={target.visibility === "PUBLIC" ? "positive" : "neutral"}>
-                    {target.visibility === "PUBLIC" ? "Public" : "Private"}
-                  </Badge>
-                </div>
+                <div className="text-[13px] text-muted">@{target.handle}</div>
               </div>
             </div>
             <div className="flex gap-2 pb-1">
               {isOwner ? (
-                <Link href="/settings"><Button variant="secondary" size="sm">Edit profile</Button></Link>
+                <Link href="/settings#profile"><Button variant="secondary" size="sm">Edit profile</Button></Link>
               ) : (
                 <FollowButton
                   targetId={target.id}
@@ -68,8 +73,25 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
               <Calendar size={13} /> Joined {target.createdAt.toLocaleDateString(undefined, { month: "short", year: "numeric" })}
             </span>
             {target.experience && <span className="flex items-center gap-1.5"><Award size={13} /> {target.experience}</span>}
-            <span className="font-mono text-faint">ID {target.id.slice(0, 10)}</span>
           </div>
+
+          {/* Social links */}
+          {(target.telegram || target.instagram) && (
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              {target.telegram && (
+                <a href={`https://t.me/${target.telegram}`} target="_blank" rel="noopener noreferrer"
+                  className="flex items-center gap-1.5 rounded-full border border-border bg-panel-2 px-3 py-1.5 text-[12px] font-medium text-text-2 transition hover:border-border-strong hover:text-text">
+                  <Send size={13} /> Telegram
+                </a>
+              )}
+              {target.instagram && (
+                <a href={`https://instagram.com/${target.instagram}`} target="_blank" rel="noopener noreferrer"
+                  className="flex items-center gap-1.5 rounded-full border border-border bg-panel-2 px-3 py-1.5 text-[12px] font-medium text-text-2 transition hover:border-border-strong hover:text-text">
+                  <AtSign size={13} /> Instagram
+                </a>
+              )}
+            </div>
+          )}
 
           <div className="mt-4 flex flex-wrap items-center gap-5 text-[13px]">
             <Link href={`/u/${target.handle}/following`} className="hover:text-text">

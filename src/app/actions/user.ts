@@ -7,6 +7,16 @@ import { requireUser } from "@/lib/auth";
 
 export type ProfileResult = { ok: boolean; error?: string } | null;
 
+/** User deletes their OWN account (and all data via cascade), then logs out. */
+export async function deleteOwnAccount() {
+  const user = await requireUser();
+  const { destroySession } = await import("@/lib/auth");
+  await prisma.user.delete({ where: { id: user.id } }).catch(() => { throw new Error("Could not delete account."); });
+  await destroySession();
+  const { redirect } = await import("next/navigation");
+  redirect("/register");
+}
+
 function clean(v: FormDataEntryValue | null, max: number): string | undefined {
   if (v == null) return undefined;
   const s = String(v).trim();

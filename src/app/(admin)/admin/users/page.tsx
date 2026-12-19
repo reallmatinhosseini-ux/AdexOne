@@ -45,7 +45,8 @@ export default async function AdminUsersPage() {
                 </td>
                 <td className="px-4 py-3 text-[11.5px] text-faint">{u.createdAt.toLocaleDateString()}</td>
                 <td className="px-4 py-3">
-                  <UserRowActions id={u.id} role={u.role} name={u.name} isSelf={u.id === admin.id} />
+                  <UserRowActions id={u.id} role={u.role} name={u.name} isSelf={u.id === admin.id}
+                    badges={{ verifiedBadge: u.verifiedBadge, featured: u.featured, badgeLabel: u.badgeLabel, badgeStyle: u.badgeStyle }} />
                 </td>
               </tr>
             ))}

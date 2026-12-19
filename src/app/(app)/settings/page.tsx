@@ -6,6 +6,7 @@ import { requireUser } from "@/lib/auth";
 import { changePassword } from "@/app/actions/user";
 import { PrivacyForm } from "./privacy-form";
 import { ProfileForm } from "./profile-form";
+import { DangerZone } from "./danger-zone";
 
 export const dynamic = "force-dynamic";
 
@@ -95,6 +96,8 @@ export default async function SettingsPage() {
           </div>
           <Link href="/settings/billing"><Button variant="secondary" className="gap-1.5"><CreditCard size={14} /> Manage billing</Button></Link>
         </Card>
+
+        <DangerZone handle={user.handle} />
       </div>
     </div>
   );

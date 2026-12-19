@@ -6,6 +6,7 @@ import { computeStats } from "@/lib/stats";
 import { formatCurrency, formatR, cn } from "@/lib/utils";
 import { JournalTable, LogTradeFab } from "./journal-table";
 import { Mt5PromoBanner } from "@/components/mt5-promo-banner";
+import { TradingCalendar, type DayPnl } from "@/components/trading-calendar";
 
 export const dynamic = "force-dynamic";
 
@@ -26,6 +27,16 @@ export default async function JournalPage() {
   const closed = trades.filter((t) => t.status !== "OPEN");
   const s = computeStats(closed as never);
 
+  // Build daily P&L for the calendar.
+  const dayMap = new Map<string, DayPnl>();
+  for (const t of closed) {
+    const key = (t.closedAt ?? new Date()).toISOString().slice(0, 10);
+    const cur = dayMap.get(key) ?? { date: key, pnl: 0, trades: 0 };
+    cur.pnl += t.pnl; cur.trades += 1;
+    dayMap.set(key, cur);
+  }
+  const days = Array.from(dayMap.values()).sort((a, b) => a.date.localeCompare(b.date));
+
   return (
     <div className="space-y-5">
       <Mt5PromoBanner />
@@ -44,6 +55,13 @@ export default async function JournalPage() {
           <MiniStat label="Win rate" value={`${s.winRate.toFixed(1)}%`} />
           <MiniStat label="Net P&L" value={formatCurrency(s.netPnl)} tone={s.netPnl >= 0 ? "pos" : "neg"} />
           <MiniStat label="Avg R" value={formatR(s.avgR)} tone={s.avgR >= 0 ? "pos" : "neg"} />
+        </div>
+      )}
+
+      {days.length > 0 && (
+        <div>
+          <div className="mb-2 text-[13px] font-semibold text-text">Trading calendar</div>
+          <TradingCalendar days={days} />
         </div>
       )}
 
