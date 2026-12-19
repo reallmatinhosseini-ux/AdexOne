@@ -75,6 +75,20 @@ export async function setUserRole(userId: string, role: "USER" | "ADMIN") {
   revalidatePath("/admin/users");
 }
 
+/** Admin: permanently delete a user and all their data (cascades). */
+export async function deleteUser(userId: string) {
+  const admin = await requireAdmin();
+  if (userId === admin.id) throw new Error("You can't delete your own admin account.");
+  const target = await prisma.user.findUnique({ where: { id: userId }, select: { email: true, name: true } });
+  if (!target) throw new Error("User not found.");
+  // Cascades remove the user's trades, accounts, sessions, follows, gifts, etc.
+  await prisma.user.delete({ where: { id: userId } });
+  await prisma.auditLog.create({
+    data: { actorId: admin.id, action: "USER_DELETE", target: userId, meta: { email: target.email, name: target.name } },
+  }).catch(() => {});
+  revalidatePath("/admin/users");
+}
+
 /** Admin: upsert a receiving wallet for a network. */
 export async function upsertReceivingWallet(input: { network: "TRC20" | "ERC20" | "BEP20"; address: string; label?: string; active?: boolean }) {
   const admin = await requireAdmin();

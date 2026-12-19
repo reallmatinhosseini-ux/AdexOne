@@ -1,11 +1,11 @@
 import { prisma } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
-import { setUserRole } from "@/app/actions/admin";
+import { UserRowActions } from "./user-actions";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminUsersPage() {
-  await requireAdmin();
+  const admin = await requireAdmin();
   const users = await prisma.user.findMany({
     orderBy: { createdAt: "desc" },
     include: { _count: { select: { trades: true } }, subscription: { include: { plan: true } } },
@@ -45,11 +45,7 @@ export default async function AdminUsersPage() {
                 </td>
                 <td className="px-4 py-3 text-[11.5px] text-faint">{u.createdAt.toLocaleDateString()}</td>
                 <td className="px-4 py-3">
-                  <form action={async () => { "use server"; await setUserRole(u.id, u.role === "ADMIN" ? "USER" : "ADMIN"); }} className="flex justify-end">
-                    <button className="rounded-md border border-border px-2.5 py-1 text-[11.5px] text-muted hover:bg-panel-3 hover:text-text">
-                      {u.role === "ADMIN" ? "Revoke admin" : "Make admin"}
-                    </button>
-                  </form>
+                  <UserRowActions id={u.id} role={u.role} name={u.name} isSelf={u.id === admin.id} />
                 </td>
               </tr>
             ))}
