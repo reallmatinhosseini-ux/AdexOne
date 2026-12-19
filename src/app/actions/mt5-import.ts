@@ -87,30 +87,29 @@ export async function importMt5Report(formData: FormData) {
     };
   }
 
-  const inserted = await prisma.$transaction(
-    toCreate.map((t) =>
-      prisma.trade.create({
-        data: {
-          userId: user.id,
-          accountId,
-          symbol: t.symbol,
-          assetClass: "FOREX",
-          direction: t.direction,
-          status: t.status,
-          openedAt: t.openedAt,
-          closedAt: t.closedAt,
-          entry: t.entry,
-          exit: t.exit,
-          size: t.size,
-          pnl: t.pnl,
-          rMultiple: 0,
-          fees: t.fees,
-          strategy: "MT5 import",
-          tags: ["mt5-import", `mt5:${t.externalId}`],
-        },
-      })
-    )
-  );
+  // createMany is a single INSERT (works over HTTP); avoids $transaction's WebSocket need.
+  const created = await prisma.trade.createMany({
+    data: toCreate.map((t) => ({
+      userId: user.id,
+      accountId: accountId!,
+      symbol: t.symbol,
+      assetClass: "FOREX" as const,
+      direction: t.direction,
+      status: t.status,
+      openedAt: t.openedAt,
+      closedAt: t.closedAt,
+      entry: t.entry,
+      exit: t.exit,
+      size: t.size,
+      pnl: t.pnl,
+      rMultiple: 0,
+      fees: t.fees,
+      strategy: "MT5 import",
+      tags: ["mt5-import", `mt5:${t.externalId}`],
+    })),
+    skipDuplicates: true,
+  });
+  const inserted = { length: created.count };
 
   await prisma.tradingAccount.update({
     where: { id: accountId },

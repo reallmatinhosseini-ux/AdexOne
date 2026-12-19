@@ -113,13 +113,13 @@ export async function verifyEmailOtp(_prev: FormState, formData: FormData): Prom
   const user = await prisma.user.findUnique({ where: { email } });
   if (!user) return { ok: false, error: "Account not found." };
 
-  await prisma.$transaction([
-    prisma.user.update({
-      where: { id: user.id },
-      data: { emailVerified: new Date(), lastLoginAt: new Date() },
-    }),
-    prisma.verificationToken.deleteMany({ where: { email, type: "EMAIL_VERIFY_OTP" } }),
-  ]);
+  // Sequential single queries (no $transaction — Vercel/Neon HTTP can't open the
+  // WebSocket interactive transactions need).
+  await prisma.user.update({
+    where: { id: user.id },
+    data: { emailVerified: new Date(), lastLoginAt: new Date() },
+  });
+  await prisma.verificationToken.deleteMany({ where: { email, type: "EMAIL_VERIFY_OTP" } });
   await createSession(user.id);
   redirect(user.onboardingComplete ? "/dashboard" : "/onboarding");
 }
@@ -233,17 +233,15 @@ export async function resetPassword(_prev: FormState, formData: FormData): Promi
   const user = await prisma.user.findUnique({ where: { email: row.email } });
   if (!user) return { ok: false, error: "Account not found." };
 
-  await prisma.$transaction([
-    prisma.user.update({
-      where: { id: user.id },
-      data: {
-        passwordHash: await hashPassword(parsed.data.password),
-        emailVerified: user.emailVerified ?? new Date(),
-      },
-    }),
-    prisma.session.deleteMany({ where: { userId: user.id } }),
-    prisma.verificationToken.deleteMany({ where: { email: row.email, type: "PASSWORD_RESET" } }),
-  ]);
+  await prisma.user.update({
+    where: { id: user.id },
+    data: {
+      passwordHash: await hashPassword(parsed.data.password),
+      emailVerified: user.emailVerified ?? new Date(),
+    },
+  });
+  await prisma.session.deleteMany({ where: { userId: user.id } });
+  await prisma.verificationToken.deleteMany({ where: { email: row.email, type: "PASSWORD_RESET" } });
   await createSession(user.id);
   redirect("/dashboard");
 }

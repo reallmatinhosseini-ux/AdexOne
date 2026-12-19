@@ -78,11 +78,10 @@ export async function setUserRole(userId: string, role: "USER" | "ADMIN") {
 /** Admin: upsert a receiving wallet for a network. */
 export async function upsertReceivingWallet(input: { network: "TRC20" | "ERC20" | "BEP20"; address: string; label?: string; active?: boolean }) {
   const admin = await requireAdmin();
-  const w = await prisma.receivingWallet.upsert({
-    where: { network: input.network },
-    create: { network: input.network, address: input.address, label: input.label, active: input.active ?? true },
-    update: { address: input.address, label: input.label, active: input.active ?? true },
-  });
+  const existingW = await prisma.receivingWallet.findUnique({ where: { network: input.network } });
+  const w = existingW
+    ? await prisma.receivingWallet.update({ where: { network: input.network }, data: { address: input.address, label: input.label, active: input.active ?? true } })
+    : await prisma.receivingWallet.create({ data: { network: input.network, address: input.address, label: input.label, active: input.active ?? true } });
   await prisma.auditLog.create({
     data: { actorId: admin.id, action: "WALLET_UPSERT", target: w.id, meta: input },
   });

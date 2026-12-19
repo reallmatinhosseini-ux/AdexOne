@@ -88,49 +88,44 @@ export async function POST(req: Request) {
     },
   });
 
-  // Insert deals, deduping by (accountId, externalId)
+  // Insert deals, deduping by (accountId, externalId).
+  // NOTE: we deliberately use findFirst + create/update (single queries over
+  // HTTP) instead of upsert/$transaction, which require a WebSocket the
+  // Vercel serverless runtime won't reliably open against Neon.
   let inserted = 0;
+  let updated = 0;
   let skipped = 0;
   for (const d of data.deals) {
     const status: TradeStatus = d.pnl > 0 ? "WIN" : d.pnl < 0 ? "LOSS" : "BREAKEVEN";
+    const fees = (d.commission ?? 0) + (d.swap ?? 0) + (d.fee ?? 0);
     try {
-      await prisma.trade.upsert({
-        where: { accountId_externalId: { accountId: account.id, externalId: d.externalId } },
-        update: {
-          // Allow MT5 to re-send a corrected close (e.g. partial close consolidation).
-          symbol: d.symbol,
-          direction: d.direction as TradeDirection,
-          status,
-          openedAt: new Date(d.openedAt),
-          closedAt: new Date(d.closedAt),
-          entry: d.entry,
-          exit: d.exit,
-          size: d.size,
-          pnl: d.pnl,
-          fees: (d.commission ?? 0) + (d.swap ?? 0) + (d.fee ?? 0),
-        },
-        create: {
-          userId: account.userId,
-          accountId: account.id,
-          externalId: d.externalId,
-          source: "MT5_SYNC",
-          symbol: d.symbol,
-          assetClass: "FOREX",
-          direction: d.direction as TradeDirection,
-          status,
-          openedAt: new Date(d.openedAt),
-          closedAt: new Date(d.closedAt),
-          entry: d.entry,
-          exit: d.exit,
-          size: d.size,
-          pnl: d.pnl,
-          rMultiple: 0,
-          fees: (d.commission ?? 0) + (d.swap ?? 0) + (d.fee ?? 0),
-          strategy: "MT5 sync",
-          tags: ["mt5-sync", `mt5:${d.externalId}`],
-        },
+      const existing = await prisma.trade.findFirst({
+        where: { accountId: account.id, externalId: d.externalId },
+        select: { id: true },
       });
-      inserted += 1;
+      if (existing) {
+        await prisma.trade.update({
+          where: { id: existing.id },
+          data: {
+            symbol: d.symbol, direction: d.direction as TradeDirection, status,
+            openedAt: new Date(d.openedAt), closedAt: new Date(d.closedAt),
+            entry: d.entry, exit: d.exit, size: d.size, pnl: d.pnl, fees,
+          },
+        });
+        updated += 1;
+      } else {
+        await prisma.trade.create({
+          data: {
+            userId: account.userId, accountId: account.id, externalId: d.externalId,
+            source: "MT5_SYNC", symbol: d.symbol, assetClass: "FOREX",
+            direction: d.direction as TradeDirection, status,
+            openedAt: new Date(d.openedAt), closedAt: new Date(d.closedAt),
+            entry: d.entry, exit: d.exit, size: d.size, pnl: d.pnl, rMultiple: 0, fees,
+            strategy: "MT5 sync", tags: ["mt5-sync", `mt5:${d.externalId}`],
+          },
+        });
+        inserted += 1;
+      }
     } catch {
       skipped += 1;
     }
@@ -149,6 +144,7 @@ export async function POST(req: Request) {
     ok: true,
     accountId: account.id,
     inserted,
+    updated,
     skipped,
     total: data.deals.length,
     nextPoll: 60,

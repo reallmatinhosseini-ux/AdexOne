@@ -12,11 +12,14 @@ export async function followUser(targetId: string) {
   if (user.id === targetId) throw new Error("Can't follow yourself.");
   const target = await prisma.user.findUnique({ where: { id: targetId }, select: { id: true, handle: true } });
   if (!target) throw new Error("User not found.");
-  await prisma.follow.upsert({
-    where: { followerId_followingId: { followerId: user.id, followingId: targetId } },
-    create: { followerId: user.id, followingId: targetId },
-    update: {},
+  // findFirst + create instead of upsert (upsert needs a WebSocket on Vercel/Neon).
+  const existing = await prisma.follow.findFirst({
+    where: { followerId: user.id, followingId: targetId },
+    select: { followerId: true },
   });
+  if (!existing) {
+    await prisma.follow.create({ data: { followerId: user.id, followingId: targetId } });
+  }
   revalidatePath(`/u/${target.handle}`);
   revalidatePath("/discover");
 }
