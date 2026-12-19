@@ -1,4 +1,5 @@
-import { Wallet, ShieldCheck, Plus, RefreshCw, Eye, EyeOff, CheckCircle2, AlertCircle } from "lucide-react";
+import Link from "next/link";
+import { Wallet, ShieldCheck, Plus, RefreshCw, Eye, EyeOff, CheckCircle2, AlertCircle, Zap, ArrowRight } from "lucide-react";
 import { Card } from "@/components/ui";
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
@@ -37,13 +38,25 @@ export default async function AccountsPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-[22px] font-semibold tracking-tight text-text">Accounts</h1>
           <p className="mt-1 text-[13px] text-muted">Connect your broker to auto-sync trades, balance, and equity.</p>
         </div>
         <ConnectAccountDialog />
       </div>
+
+      {/* Prominent MT5 connector — where the EA file + setup guide live */}
+      <Link href="/accounts/mt5">
+        <Card className="relative flex flex-wrap items-center gap-4 overflow-hidden border-[var(--accent)]/40 bg-gradient-to-br from-[var(--accent-soft)] to-transparent p-5 transition hover:border-[var(--accent)]">
+          <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[var(--accent)] text-[var(--accent-fg)]"><Zap size={20} /></div>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-2 text-[14px] font-semibold text-text">Connect MetaTrader 5 <span className="rounded-full bg-[var(--positive-soft)] px-2 py-0.5 text-[10px] font-semibold text-[var(--positive)]">FREE · VERIFIED</span></div>
+            <div className="mt-0.5 text-[12.5px] text-muted">Download the connector, follow the step-by-step guide, auto-sync your trades. No password needed.</div>
+          </div>
+          <span className="flex items-center gap-1.5 rounded-full bg-[var(--primary)] px-4 py-2 text-[13px] font-medium text-[var(--primary-fg)]">Open connector <ArrowRight size={14} /></span>
+        </Card>
+      </Link>
 
       {accounts.length > 0 && (
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">

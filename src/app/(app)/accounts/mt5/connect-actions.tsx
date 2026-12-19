@@ -8,13 +8,20 @@ import { createMt5Connection, rotateSyncToken, disconnectMt5 } from "@/app/actio
 export const ConnectActions = {
   NewButton() {
     const [pending, start] = useTransition();
+    const [err, setErr] = useState<string | null>(null);
     return (
-      <Button
-        variant="primary" size="sm" className="gap-1.5" disabled={pending}
-        onClick={() => start(async () => { await createMt5Connection(); })}
-      >
-        <Plus size={13} /> New connection
-      </Button>
+      <div className="flex flex-col items-end gap-1">
+        <Button
+          variant="primary" size="sm" className="gap-1.5" disabled={pending}
+          onClick={() => { setErr(null); start(async () => {
+            try { await createMt5Connection(); }
+            catch (e) { setErr(e instanceof Error ? e.message : "Could not create connection."); }
+          }); }}
+        >
+          <Plus size={13} /> {pending ? "Creating…" : "New connection"}
+        </Button>
+        {err && <span className="text-[11.5px] text-[var(--negative)]">{err}</span>}
+      </div>
     );
   },
 
