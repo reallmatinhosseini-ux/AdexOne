@@ -91,18 +91,20 @@ export function PrivacySetup() {
   return (
     <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="overflow-hidden">
       <div className="rounded-[var(--radius-lg)] border border-border bg-panel-2">
-        {/* Slim bar */}
-        <div className="flex flex-wrap items-center gap-3 px-4 py-3">
-          <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-panel-3"><Shield size={15} className="text-text" /></div>
-          <div className="min-w-0 flex-1">
-            <div className="text-[13.5px] font-semibold text-text">How would you like to share your trading journey?</div>
-            <div className="text-[12px] text-muted">Private by default — you choose exactly what&apos;s public.</div>
+        {/* Slim bar — stacks on phone so the heading never gets squished */}
+        <div className="px-4 py-3">
+          <div className="flex items-start gap-3">
+            <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-panel-3"><Shield size={15} className="text-text" /></div>
+            <div className="min-w-0 flex-1">
+              <div className="text-[13.5px] font-semibold text-text">How would you like to share your trading journey?</div>
+              <div className="text-[12px] text-muted">Private by default — you choose exactly what&apos;s public.</div>
+            </div>
+            <button onClick={dismiss} className="grid h-8 w-8 shrink-0 place-items-center rounded-md text-faint transition hover:bg-panel-3 hover:text-text"><X size={15} /></button>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="mt-3 flex flex-wrap items-center gap-2">
             <button onClick={() => { setChoice("private"); setCustom(false); }} className={cn("flex items-center gap-1.5 rounded-[var(--radius-md)] border px-3 py-1.5 text-[12.5px] font-medium transition", choice === "private" ? "border-text bg-panel-3 text-text" : "border-border text-muted hover:text-text")}><Lock size={13} /> Private</button>
             <button onClick={() => { setChoice("public"); setCustom(true); }} className={cn("flex items-center gap-1.5 rounded-[var(--radius-md)] border px-3 py-1.5 text-[12.5px] font-medium transition", choice === "public" ? "border-text bg-panel-3 text-text" : "border-border text-muted hover:text-text")}><Globe size={13} /> Public</button>
-            <Button variant="primary" size="sm" onClick={save} disabled={!choice}>{saved ? <><Check size={14} /> Saved</> : "Save"}</Button>
-            <button onClick={dismiss} className="grid h-8 w-8 place-items-center rounded-md text-faint transition hover:bg-panel-3 hover:text-text"><X size={15} /></button>
+            <Button variant="primary" size="sm" onClick={save} disabled={!choice} className="ml-auto">{saved ? <><Check size={14} /> Saved</> : "Save"}</Button>
           </div>
         </div>
         {/* Customize */}
