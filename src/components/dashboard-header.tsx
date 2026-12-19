@@ -34,7 +34,7 @@ export function MotivationBanner({ firstName = "there" }: { firstName?: string }
     <div className="relative flex flex-wrap items-end justify-between gap-4 pb-1">
       <div className="min-w-0">
         <div className="text-[13px] font-medium text-muted">{mounted ? greeting() : "Welcome back"}, {firstName}</div>
-        <div className="mt-1.5 h-[52px] overflow-hidden sm:h-[60px]">
+        <div className="mt-1.5 h-auto min-h-[40px] overflow-hidden sm:h-[60px]">
           <AnimatePresence mode="wait">
             <motion.h1
               key={line}
@@ -42,7 +42,7 @@ export function MotivationBanner({ firstName = "there" }: { firstName?: string }
               animate={{ y: 0, opacity: 1, filter: "blur(0px)" }}
               exit={{ y: "-100%", opacity: 0, filter: "blur(6px)" }}
               transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-              className="display text-[clamp(30px,4.6vw,52px)] font-bold leading-none tracking-tight text-text"
+              className="display text-[clamp(22px,6vw,52px)] font-bold leading-[1.05] tracking-tight text-text"
             >
               {line}
             </motion.h1>
