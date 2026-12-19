@@ -3,8 +3,9 @@ import { User, Shield, Eye, CreditCard, Globe, Lock, Check } from "lucide-react"
 import { Card, Button, Input, Label, Avatar } from "@/components/ui";
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
-import { updateProfile, changePassword } from "@/app/actions/user";
+import { changePassword } from "@/app/actions/user";
 import { PrivacyForm } from "./privacy-form";
+import { ProfileForm } from "./profile-form";
 
 export const dynamic = "force-dynamic";
 
@@ -53,25 +54,7 @@ export default async function SettingsPage() {
         <Card id="profile" className="p-6">
           <h2 className="text-[16px] font-semibold tracking-tight text-text">Profile</h2>
           <p className="mt-0.5 text-[12.5px] text-muted">Your public identity. Only fields you choose are shared publicly.</p>
-          <form action={updateProfile} className="mt-5 space-y-4">
-            <div className="flex items-center gap-4">
-              <Avatar name={user.name} size={64} />
-              <div className="text-[11.5px] text-faint">Avatar upload coming soon</div>
-            </div>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div><Label>Display name</Label><Input name="name" defaultValue={user.name} required /></div>
-              <div><Label>Handle</Label><Input name="handle" defaultValue={user.handle} required /></div>
-              <div><Label>Country</Label><Input name="country" defaultValue={user.country ?? ""} placeholder="e.g. United Kingdom" /></div>
-              <div><Label>Title</Label><Input name="title" defaultValue={user.title ?? ""} placeholder="e.g. Funded Forex Trader" /></div>
-            </div>
-            <div><Label>Bio</Label>
-              <textarea name="bio" rows={3} defaultValue={user.bio ?? ""} placeholder="A short bio shown on your profile."
-                className="w-full resize-none rounded-[var(--radius-md)] border border-border bg-panel-2 px-3.5 py-2.5 text-[13.5px] text-text focus:border-border-strong focus:outline-none" />
-            </div>
-            <div className="flex justify-end gap-2.5 border-t border-border pt-4">
-              <Button type="submit" variant="primary">Save profile</Button>
-            </div>
-          </form>
+          <ProfileForm viewer={{ name: user.name, handle: user.handle, country: user.country, title: user.title, bio: user.bio }} />
         </Card>
 
         {/* Privacy */}

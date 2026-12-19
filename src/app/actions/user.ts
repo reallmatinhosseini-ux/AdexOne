@@ -5,26 +5,57 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 
-const ProfileSchema = z.object({
-  name: z.string().min(2).max(80).optional(),
-  handle: z.string().min(2).max(30).regex(/^[a-z0-9_]+$/i, "Letters, numbers and underscores only.").optional(),
-  bio: z.string().max(400).optional(),
-  country: z.string().max(60).optional(),
-  title: z.string().max(80).optional(),
-  experience: z.string().max(40).optional(),
-});
+export type ProfileResult = { ok: boolean; error?: string } | null;
 
-export async function updateProfile(formData: FormData) {
+function clean(v: FormDataEntryValue | null, max: number): string | undefined {
+  if (v == null) return undefined;
+  const s = String(v).trim();
+  if (!s) return undefined;        // empty → leave unchanged / clear
+  return s.slice(0, max);          // clamp instead of rejecting (no crash on long input)
+}
+
+/**
+ * Resilient profile update. Returns {ok|error} instead of throwing, so a
+ * too-long headline or a bad handle shows an inline message rather than the
+ * generic "Something went wrong" error page.
+ */
+export async function updateProfile(_prev: ProfileResult, formData: FormData): Promise<ProfileResult> {
   const user = await requireUser();
-  const parsed = ProfileSchema.parse(Object.fromEntries(formData));
-  // If changing handle, ensure uniqueness
-  if (parsed.handle && parsed.handle !== user.handle) {
-    const taken = await prisma.user.findUnique({ where: { handle: parsed.handle } });
-    if (taken) throw new Error("That handle is already taken.");
+
+  const data: Record<string, string> = {};
+  const name = clean(formData.get("name"), 80);
+  const handleRaw = clean(formData.get("handle"), 30);
+  const bio = clean(formData.get("bio"), 400);
+  const country = clean(formData.get("country"), 60);
+  const title = clean(formData.get("title"), 80);
+
+  if (name !== undefined) {
+    if (name.length < 2) return { ok: false, error: "Name must be at least 2 characters." };
+    data.name = name;
   }
-  await prisma.user.update({ where: { id: user.id }, data: parsed });
+  if (bio !== undefined) data.bio = bio;
+  if (country !== undefined) data.country = country;
+  if (title !== undefined) data.title = title;
+
+  if (handleRaw !== undefined && handleRaw !== user.handle) {
+    if (!/^[a-z0-9_]{2,30}$/i.test(handleRaw)) {
+      return { ok: false, error: "Handle can only use letters, numbers and underscores (2–30 chars)." };
+    }
+    const taken = await prisma.user.findUnique({ where: { handle: handleRaw }, select: { id: true } });
+    if (taken) return { ok: false, error: "That handle is already taken." };
+    data.handle = handleRaw;
+  }
+
+  if (Object.keys(data).length === 0) return { ok: true };
+
+  try {
+    await prisma.user.update({ where: { id: user.id }, data });
+  } catch {
+    return { ok: false, error: "Couldn't save. Please try again." };
+  }
   revalidatePath("/settings");
-  revalidatePath(`/u/${user.handle}`);
+  revalidatePath(`/u/${data.handle ?? user.handle}`);
+  return { ok: true };
 }
 
 const PrivacySchema = z.object({
